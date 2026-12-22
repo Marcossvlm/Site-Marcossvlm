@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jogo da velha • Marcossvlm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .velha{display:grid;grid-template-columns:repeat(3,96px);gap:8px;justify-content:center;margin:18px auto}
+  .velha button{height:96px;font:inherit;font-size:3rem;border:0;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;transition:background .2s,transform .2s}
+  .velha button:hover:not(:disabled){background:rgba(255,255,255,.25);transform:scale(1.05)}
+  .velha button:disabled{cursor:default}
+  .velha .x{color:var(--destaque)} .velha .o{color:var(--azul-claro)}
+</style>
+</head>
+<body>
+<main>
+
+<h1 class="titulo" style="text-align:center">Jogo da velha online ❌⭕</h1>
+<p class="sub" style="text-align:center">Combine um código de sala com seu amigo. Quem entrar primeiro joga de X.</p>
+
+<div id="entrada" class="centro" style="min-height:40vh">
+  <div class="linha" style="justify-content:center">
+    <input id="sala" placeholder="Código da sala" maxlength="20" style="width:190px">
+    <button class="btn" id="bEntrar">🌐 Criar / entrar</button>
+  </div>
+  <p class="sub">Online: quem cria a sala é X. Seu amigo entra com o mesmo código, e os dois precisam estar com a página aberta.</p>
+  <select id="simbolo" style="width:auto"><option value="X" selected>Jogar de X</option><option value="O">Jogar de bola (O)</option></select>
+  <button class="btn" id="bBot">🤖 Jogar contra o Marcossvlm</button>
+  <button class="btn sec" id="bLocal">👥 Jogar no mesmo aparelho</button>
+</div>
+
+<div id="jogo" style="display:none">
+  <div class="status" id="status"></div>
+  <div class="fala" id="fala" aria-live="polite" style="display:none"></div>
+  <div class="velha" id="tab"></div>
+  <div id="chat" style="display:none"></div>
+  <div class="coord"><button class="btn sec" id="bReiniciar">🔄 Nova partida</button><button class="btn sec" onclick="location.reload()">⬅ Sair</button></div>
+</div>
+
+</main>
+<script src="js/config.js"></script>
+<script src="js/comum.js"></script>
+<script>
+/* JOGO DA VELHA: contra o Marcossvlm (computador), mesmo aparelho, ou online (sem servidor, ver comum.js).
+   Online: quem cria a sala é X, quem entra com o mesmo código é O. Só 2 jogadores por sala. */
+const LINHAS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const vencedor = c => { for (const [a,b,d] of LINHAS) if (c[a] && c[a] === c[b] && c[a] === c[d]) return c[a]; return c.every(x => x) ? "empate" : ""; };
+const novoTabuleiro = () => ({ c: Array(9).fill(""), vez: "X", fim: "" });
+let sala = "", minha = "", dados = null, local = false, contraBot = false, p2p = null, conectado = false, chat = null;
+
+// Falas amigáveis do Marcossvlm (config: C.velhaBot)
+const VB = C.velhaBot;
+const falas = {
+  inicio: criarFala($("fala"), VB.nome, caminhoPersonagem(VB.personagem), VB.inicio),
+  jogada: criarFala($("fala"), VB.nome, caminhoPersonagem(VB.personagem), VB.jogada),
+  ganhei: criarFala($("fala"), VB.nome, caminhoPersonagem(VB.personagem), VB.ganhei),
+  perdi: criarFala($("fala"), VB.nome, caminhoPersonagem(VB.personagem), VB.perdi),
+  empate: criarFala($("fala"), VB.nome, caminhoPersonagem(VB.personagem), VB.empate)
+};
+
+function mostrarJogo(online){
+  $("entrada").style.display = "none"; $("jogo").style.display = "block";
+  $("chat").style.display = online ? "block" : "none";   // chat só na partida online
+  $("fala").style.display = contraBot ? "" : "none";     // balão só contra o Marcossvlm
+  if (online && !chat) chat = montarChat($("chat"), m => p2p ? p2p.enviar({ chat: m }) : false);
+}
+
+let simboloBot = "O";   // a marca do Marcossvlm (o oposto da sua)
+function comecarBot(){
+  contraBot = true; local = false; conectado = false; p2p = null;
+  minha = $("simbolo").value === "O" ? "O" : "X"; simboloBot = minha === "X" ? "O" : "X";
+  dados = novoTabuleiro();
+  mostrarJogo(false); falas.inicio(); desenhar();
+  if (minha === "O") setTimeout(jogadaDoBot, 600);   // se você é a bola, o Marcossvlm (X) começa
+}
+
+// escolhe a casa do Marcossvlm: ganha se puder, bloqueia se precisar, senão joga no centro ou num canto
+function escolherBot(c){
+  const livres = [...Array(9).keys()].filter(k => !c[k]);
+  const acha = quem => livres.find(i => { const t = [...c]; t[i] = quem; return vencedor(t) === quem; });
+  const ganhar = acha(simboloBot); if (ganhar !== undefined) return ganhar;
+  const bloquear = acha(minha); if (bloquear !== undefined) return bloquear;
+  if (!c[4]) return 4;
+  const cantos = [0,2,6,8].filter(k => !c[k]);
+  const lista = cantos.length ? cantos : livres;
+  return lista[Math.floor(Math.random() * lista.length)];
+}
+
+function jogadaDoBot(){
+  if (!contraBot || dados.fim || dados.vez !== simboloBot) return;
+  marcar(escolherBot(dados.c), simboloBot);
+  desenhar();
+  if (dados.fim === simboloBot) falas.ganhei();
+  else if (dados.fim === "empate") falas.empate();
+  else falas.jogada();
+}
+
+async function entrar(){
+  const cod = $("sala").value.trim().replace(/[.#$\[\]\/]/g, "").slice(0, 20);
+  if (!cod) return $("sala").focus();
+  sala = cod; local = false; contraBot = false; conectado = false;
+  p2p = await abrirSalaOnline("marcossvlm-velha-", cod, {
+    aoAguardar: () => { minha = "X"; dados = novoTabuleiro(); mostrarJogo(true); desenhar(); },
+    aoConectar: souDono => {
+      conectado = true; minha = souDono ? "X" : "O";
+      if (!dados) dados = novoTabuleiro();
+      mostrarJogo(true); desenhar();
+    },
+    aoReceber: msg => {
+      if (msg.chat) return chat && chat.receber(msg.chat);
+      if (msg.reiniciar) dados = novoTabuleiro();
+      else if (msg.casa !== undefined) marcar(msg.casa, dados.vez);
+      desenhar();
+    },
+    aoSair: () => { conectado = false; chat && chat.aviso("Adversário saiu da sala."); desenhar(); },
+    aoErro: tipo => mostrarErro(document.querySelector("main"),
+      tipo === "peer-unavailable" ? "Não existe sala com esse código. Peça para seu amigo criar a sala primeiro."
+      : "Não consegui conectar ao jogo online. Confira a internet e tente de novo.")
+  });
+}
+
+function comecarLocal(){
+  local = true; contraBot = false; dados = novoTabuleiro(); mostrarJogo(false); desenhar();
+}
+
+// põe a marca de quem joga, se for a vez dessa pessoa e a casa estiver livre
+function marcar(i, quem){
+  if (!dados || dados.fim || dados.c[i] || dados.vez !== quem) return false;
+  const c = [...dados.c]; c[i] = quem; const f = vencedor(c);
+  dados = { ...dados, c, vez: quem === "X" ? "O" : "X", fim: f || "" };
+  return true;
+}
+
+function desenhar(){
+  if (!dados) return;
+  const tab = $("tab"); tab.innerHTML = "";
+  const c = dados.c, ganhou = dados.fim || vencedor(c);
+  if (local) minha = dados.vez;
+  for (let i = 0; i < 9; i++){
+    const b = document.createElement("button");
+    b.textContent = c[i] || ""; b.className = c[i] === "X" ? "x" : c[i] === "O" ? "o" : "";
+    const bloqueado = contraBot ? dados.vez !== minha : (!local && (!conectado || minha !== dados.vez));
+    b.disabled = !!ganhou || !!c[i] || bloqueado;
+    b.onclick = () => jogar(i);
+    tab.appendChild(b);
+  }
+  let t;
+  if (contraBot){
+    if (ganhou === "empate") t = "Empate 🤝";
+    else if (ganhou) t = ganhou === minha ? "Você venceu! 🎉" : "Marcossvlm venceu! 😄";
+    else t = dados.vez === minha ? `Sua vez (${minha})` : "Marcossvlm está pensando… 🤔";
+    $("status").textContent = "Contra o Marcossvlm • " + t;
+    return;
+  }
+  if (local) t = ganhou === "empate" ? "Empate 🤝" : ganhou ? `${ganhou} venceu! 🎉` : `vez de ${dados.vez}`;
+  else if (ganhou === "empate") t = "Empate 🤝";
+  else if (ganhou) t = `${ganhou} venceu! 🎉`;
+  else if (!conectado) t = "esperando o adversário entrar…";
+  else t = minha === dados.vez ? `Sua vez (${minha})` : `Vez do adversário (${dados.vez})`;
+  $("status").textContent = local ? "Mesmo aparelho • " + t : `Sala ${sala} • ${t}`;
+}
+
+function jogar(i){
+  if (contraBot){
+    if (!marcar(i, minha)) return;
+    desenhar();
+    if (dados.fim === minha) falas.perdi();
+    else if (dados.fim === "empate") falas.empate();
+    else setTimeout(jogadaDoBot, 600);
+    return;
+  }
+  if (local){ if (marcar(i, dados.vez)) desenhar(); return; }
+  if (!conectado || !marcar(i, minha)) return;
+  p2p.enviar({ casa: i });
+  desenhar();
+}
+
+$("bReiniciar").onclick = () => {
+  if (contraBot){ dados = novoTabuleiro(); falas.inicio(); desenhar(); if (minha === "O") setTimeout(jogadaDoBot, 600); return; }
+  if (local){ dados = novoTabuleiro(); return desenhar(); }
+  if (!conectado) return;
+  p2p.enviar({ reiniciar: true });
+  dados = novoTabuleiro(); desenhar();
+};
+$("bEntrar").onclick = entrar;
+$("bLocal").onclick = comecarLocal;
+$("bBot").onclick = comecarBot;
+</script>
+</body>
+</html>

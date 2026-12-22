@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jogos • Marcossvlm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script>
+// Celular: liga o controle por toque do FUTI (sem mexer no futi.html).
+// Só grava se o jogador ainda não salvou as próprias configurações do FUTI.
+try{
+  if(matchMedia('(pointer:coarse)').matches && !localStorage.getItem('futiV28Settings')){
+    localStorage.setItem('futiV28Settings', JSON.stringify({forceMobile:true, p1:'mobile'}));
+  }
+}catch(e){}
+</script>
+</head>
+<body>
+<main>
+
+<div class="linha" style="justify-content:space-between">
+  <div><h1 class="titulo">Jogos</h1><p class="sub">Escolha um jogo para jogar.</p></div>
+  <img class="marcos flutua" data-n="1" style="height:150px">
+</div>
+
+<section class="grade" style="margin-top:28px">
+  <a class="card revelar" href="xadrez.html"><h2>♟️ Xadrez</h2><p class="sub">Contra o Marcos Ficher ou com um amigo online.</p></a>
+  <a class="card revelar" href="troll.html"><h2>😈 Troll</h2><p class="sub">110 fases de armadilhas: o chão mente, o teto cai e a bandeira foge.</p></a>
+  <a class="card revelar" href="velha.html"><h2>❌⭕ Jogo da velha</h2><p class="sub">Contra um amigo online, com chat na partida, ou no mesmo aparelho.</p></a>
+  <a class="card revelar" href="futi.html"><h2>⚽ FUTI 2014</h2><p class="sub">Futebol 2D: partida rápida, online 1v1 e 2v2, copa, pênaltis e treino.</p></a>
+  <a class="card revelar" href="fnaf.html"><h2>🐻 FNAF</h2><p class="sub">Five Nights at Bisa's house: câmeras, luz e bichos.</p></a>
+</section>
+
+</main>
+<script src="js/config.js"></script>
+<script src="js/comum.js"></script>
+</body>
+</html>

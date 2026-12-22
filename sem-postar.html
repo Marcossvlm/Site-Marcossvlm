@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tempo sem postar • Marcossvlm</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+
+<div class="linha" style="justify-content:space-between">
+  <div><h1 class="titulo">Tempo sem postar</h1><p class="sub" id="resumo">Carregando...</p></div>
+  <img class="marcos flutua" data-n="3" style="height:150px">
+</div>
+
+<div class="linha" style="margin:22px 0">
+  <select id="periodo" style="width:auto" aria-label="Escolher o período"><option value="">Desde 2016 (tudo)</option></select>
+</div>
+
+<section class="card revelar">
+  <div id="grafico"><p class="msg">Carregando o gráfico...</p></div>
+</section>
+
+</main>
+<script src="js/config.js"></script>
+<script src="js/comum.js"></script>
+<script src="js/youtube.js"></script>
+<script>
+/* Página do tempo sem postar: o gráfico de todo o período ou de um ano só. */
+(async () => {
+  try {
+    const canal = await ytCanal();
+    const videos = await ytVideos(canal.uploads);
+    const anos = [...new Set(videos.map(v => new Date(v.data).getFullYear()))].sort((a, b) => b - a);
+    $("periodo").insertAdjacentHTML("beforeend", anos.map(a => `<option value="${a}">${a}</option>`).join(""));
+    const ultimo = new Date(videos.reduce((a, v) => v.data > a ? v.data : a, videos[0].data));
+    $("resumo").textContent = `Desde o primeiro vídeo • último vídeo há ${diasDesde(ultimo)} dias`;
+    function mostrar(){
+      const p = $("periodo").value;
+      graficoSemPostar(videos, $("grafico"), p === "" ? null : Number(p));
+    }
+    $("periodo").onchange = mostrar;
+    mostrar();
+  } catch (e) { console.warn(e); mostrarErro(document.querySelector("main"), "Não consegui falar com o YouTube."); }
+})();
+</script>
+</body>
+</html>

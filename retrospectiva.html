@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retrospectiva • Marcossvlm</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+  <h1 class="titulo revelar">Retrospectiva do canal</h1>
+  <p class="sub revelar">Arraste e veja como o canal mudou ao longo dos anos.</p>
+
+  <div class="slider card revelar" style="margin-top:22px">
+    <div class="ano" id="ano">2026</div>
+    <input type="range" id="barra" min="0" max="10" step="1" value="10" aria-label="Escolher ano">
+    <div class="marcas" id="marcas"></div>
+  </div>
+
+  <section class="canal revelar">
+    <div class="banner" id="banner"><div class="falta" id="falta" style="display:none"></div></div>
+    <div class="perfil">
+      <img class="pfp" id="pfp" alt="Foto do canal">
+      <div style="flex:1;min-width:200px">
+        <h2 id="nomeCanal"></h2>
+        <p id="infoCanal"></p>
+      </div>
+      <a class="btn" id="verCanal" target="_blank" rel="noopener">Inscrever-se</a>
+    </div>
+    <div class="abas"><span class="on">Início</span><span>Vídeos</span><span>Lives</span><span>Playlists</span></div>
+  </section>
+
+  <section style="margin-top:34px">
+    <div><h2 id="tituloVideos">Vídeos</h2><p class="sub" id="videosTotal">Carregando...</p></div>
+    <section class="grade" id="lista" style="margin-top:18px"><p class="msg">Carregando vídeos...</p></section>
+  </section>
+</main>
+<script src="js/config.js"></script>
+<script src="js/comum.js"></script>
+<script src="js/youtube.js"></script>
+<script>
+/* Retrospectiva: troca banner, foto, nome, @ e inscritos conforme o ano do slider.
+   Nome, @ e inscritos de cada ano moram em js/config.js (retrospectiva.anos).
+   Arquivos esperados: retrospectiva/banner2016.png, pfp2016.png ... */
+const R = C.retrospectiva;
+const listaAnos = []; for (let a = R.anoInicial; a <= R.anoFinal; a++) listaAnos.push(a);
+const arq = (tipo, ano) => R.pasta + tipo + ano + R.extensao;
+
+const banner = $("banner"), pfp = $("pfp"), falta = $("falta"), barra = $("barra");
+barra.max = listaAnos.length - 1; barra.value = listaAnos.length - 1;
+$("verCanal").href = C.youtube.link;
+
+// Uma imagem de banner por ano, empilhadas; só a do ano escolhido fica visível
+const banners = listaAnos.map(ano => {
+  const img = document.createElement("img");
+  img.alt = "Banner " + ano; img.src = arq("banner", ano);
+  img.onerror = () => { img.dataset.erro = 1; img.remove(); atualizarAviso(); };
+  banner.insertBefore(img, falta); return img;
+});
+listaAnos.forEach(a => { const i = new Image(); i.src = arq("pfp", a); });   // carrega as fotos antes
+
+// Marcas embaixo da barra (clicáveis)
+$("marcas").innerHTML = listaAnos.map((a, i) => `<span data-i="${i}">${a}</span>`).join("");
+$("marcas").onclick = e => { if (e.target.dataset.i) { barra.value = e.target.dataset.i; mudar(); } };
+
+let atual = -1, inscritosVivo = null, todosVideos = null;
+function atualizarAviso(){
+  const img = banners[atual];
+  const sem = !img || !img.isConnected;
+  falta.style.display = sem ? "flex" : "none";
+  if (sem) falta.textContent = `Coloque a imagem retrospectiva/banner${listaAnos[atual]}.png`;
+}
+// Texto dos inscritos: número do config; no ano atual, sem número, o ao vivo do YouTube
+function textoInscritos(ano){
+  const e = R.anos[ano] || {};
+  if (e.inscritos != null) return e.inscritos.toLocaleString("pt-BR") + (ano === R.anoFinal ? " inscritos" : " inscritos em " + ano);
+  if (ano === R.anoFinal) return inscritosVivo != null ? inscritosVivo.toLocaleString("pt-BR") + " inscritos" : "carregando inscritos...";
+  return "como era em " + ano;
+}
+function mudar(){
+  const i = Number(barra.value), ano = listaAnos[i];
+  if (i === atual) return;
+  atual = i;
+  banners.forEach((b, k) => b.classList.toggle("ativa", k === i));
+  atualizarAviso();
+  barra.style.setProperty("--p", (i / (listaAnos.length - 1) * 100) + "%");
+  const el = $("ano"); el.textContent = ano; el.classList.add("troca"); setTimeout(() => el.classList.remove("troca"), 180);
+  document.querySelectorAll("#marcas span").forEach((s, k) => s.classList.toggle("on", k === i));
+  pfp.classList.add("troca");
+  setTimeout(() => {
+    pfp.onerror = () => { pfp.onerror = null; pfp.src = caminhoPersonagem(1); };
+    pfp.src = arq("pfp", ano); pfp.classList.remove("troca");
+  }, 220);
+  const e = R.anos[ano] || {};
+  $("nomeCanal").textContent = e.nome || "";
+  $("infoCanal").textContent = [e.arroba, textoInscritos(ano)].filter(Boolean).join(" • ");
+  if (todosVideos) mostrarAno(ano);
+}
+// Gráfico e lista só do ano escolhido no slider
+function mostrarAno(ano){
+  $("tituloVideos").textContent = `Vídeos de ${ano}`;
+  montarVideos({ videos: todosVideos, lista: $("lista"), total: $("videosTotal"), anoFixo: ano });
+}
+barra.oninput = mudar;
+addEventListener("keydown", e => {            // setas do teclado também funcionam
+  if (e.target === barra) return;
+  if (e.key === "ArrowLeft") { barra.value = Math.max(0, barra.value - 1); mudar(); }
+  if (e.key === "ArrowRight") { barra.value = Math.min(listaAnos.length - 1, +barra.value + 1); mudar(); }
+});
+mudar();
+
+// Canal ao vivo (inscritos do ano atual), depois os vídeos e o gráfico
+(async () => {
+  try {
+    const canal = await ytCanal();
+    inscritosVivo = canal.inscritos;
+    if (atual === listaAnos.length - 1) $("infoCanal").textContent = [(R.anos[R.anoFinal] || {}).arroba, textoInscritos(R.anoFinal)].filter(Boolean).join(" • ");
+    const videos = await ytVideos(canal.uploads);
+    todosVideos = videos;
+    mostrarAno(listaAnos[atual]);
+  } catch (e) {
+    console.warn(e);
+    mostrarErro($("lista"), "Não consegui falar com o YouTube.");
+  }
+})();
+</script>
+</body>
+</html>

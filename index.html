@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Início • Marcossvlm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+
+<section class="hero">
+  <div>
+    <h1 class="titulo revelar">Opa Salve Ae</h1>
+    <p class="sub revelar">Bem-vindo ao site do Marcossvlm</p>
+    <div class="linha revelar" style="margin-top:20px">
+      <a class="btn" id="verCanal" target="_blank" rel="noopener">▶ Ver o canal</a>
+    </div>
+  </div>
+  <img class="marcos flutua" data-n="1">
+</section>
+
+<section class="contadores">
+  <div class="card revelar"><div class="rotulo">Inscritos agora (ao vivo)</div><div class="numero" id="inscritos">...</div></div>
+  <div class="card revelar"><div class="rotulo">Tempo sem postar vídeo</div><div class="linha" style="flex-wrap:nowrap"><div class="tempo" id="semPostar"><div><b>–</b><span>dias</span></div></div><img class="marcos" id="humor" data-n="2" style="height:84px;margin-left:auto"></div></div>
+  <a class="card revelar" id="ultimo" target="_blank" rel="noopener"><div class="rotulo">Último vídeo</div><div id="ultimoTitulo">carregando...</div></a>
+</section>
+
+<h2 style="margin-top:40px" class="revelar">Explore o site</h2>
+<section class="grade">
+  <a class="card revelar" href="videos.html"><h2>🎬 Vídeos</h2><p class="sub">Todos os vídeos do canal.</p></a>
+  <a class="card revelar" href="retrospectiva.html"><h2>📅 Retrospectiva</h2><p class="sub">O canal de 2016 até 2026, com o tempo sem postar.</p></a>
+  <a class="card revelar" href="jogos.html"><h2>🎮 Jogos</h2><p class="sub">Xadrez, troll, FNAF e outros jogos.</p></a>
+</section>
+</main>
+<script src="js/config.js"></script>
+<script src="js/comum.js"></script>
+<script src="js/youtube.js"></script>
+<script>
+$("verCanal").href = C.youtube.link;
+iniciarInscritos($("inscritos"));
+(async () => {
+  try {
+    const canal = await ytCanal();
+    const v = (await ytVideos(canal.uploads))[0];
+    iniciarSemPostar($("semPostar"), v.data, $("humor"));   // o bonequinho troca conforme os dias
+    $("ultimo").href = "https://www.youtube.com/watch?v=" + v.id;
+    $("ultimoTitulo").textContent = v.titulo;
+  } catch (e) { console.warn(e); $("ultimoTitulo").textContent = "Não consegui carregar 😵"; }
+})();
+</script>
+</body>
+</html>

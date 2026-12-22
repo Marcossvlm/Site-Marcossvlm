@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xadrez • Marcossvlm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+
+<h1 class="titulo" style="text-align:center">Xadrez</h1>
+<div id="menu" class="centro" style="min-height:50vh">
+  <img class="flutua" id="botFoto" alt="Marcos Ficher" style="height:200px;max-width:100%;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(0,0,0,.5))">
+  <p class="sub">Seu adversário no computador: <b id="botNome">Marcos Ficher</b></p>
+  <button class="btn" id="bSolo">🤖 Jogar contra o Marcos Ficher</button>
+  <select id="nivel" style="width:auto"><option value="1">Fácil</option><option value="2" selected>Médio</option><option value="3">Difícil</option></select>
+  <select id="cor" style="width:auto"><option value="w" selected>Jogar de brancas</option><option value="b">Jogar de pretas</option></select>
+  <hr style="width:200px;opacity:.2">
+  <div class="linha" style="justify-content:center">
+    <input id="sala" placeholder="Código da sala" maxlength="20" style="width:190px">
+    <button class="btn" id="bOnline">🌐 Criar / entrar</button>
+  </div>
+  <p class="sub">Online: combine um código com seu amigo. Quem criar a sala joga de brancas.</p>
+</div>
+<div id="jogo" style="display:none">
+  <div class="status" id="status"></div>
+  <div class="fala" id="fala" aria-live="polite"></div>
+  <div class="tabuleiro" id="tab"></div>
+  <div id="chat" style="display:none"></div>
+  <div class="coord"><button class="btn sec" id="bSair">⬅ Voltar</button><button class="btn sec" id="bNovo">🔄 Reiniciar (solo)</button></div>
+</div>
+</main>
+<script src="js/config.js"></script>
+<script src="js/comum.js"></script>
+<script src="js/xadrez.js"></script>
+<script>
+// Identidade do bot vem do config (C.bot). Não escreva o nome nem a foto aqui.
+$("botFoto").src = C.bot.foto;
+$("botNome").textContent = C.bot.nome;
+$("bSolo").textContent = "🤖 Jogar contra " + C.bot.nome;
+</script>
+</body>
+</html>

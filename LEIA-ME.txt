@@ -1,0 +1,97 @@
+SITE DO MARCOSSVLM — COMO USAR
+================================
+
+PERSONAGEM  (pasta "personagem")
+  marcossvlm1.png = sorrindo   (foto grande da tela de início)
+  marcossvlm2.png = feliz      (logo lá no topo da barra azul, em todas as páginas)
+  marcossvlm3.png = bravo      (cartão "Tempo sem postar vídeo")
+  marcossvlm4.png = (sem uso no momento — você decide onde colocar)
+  marcossvlm5.png = chorando   (tela de erro "Ops! Algo deu errado")
+  marcossvlm6.png = coroa      (espiando no canto de baixo, em todas as páginas;
+                                e a capa da página Jogos)
+  Para trocar: substitua o arquivo mantendo o MESMO nome.
+  Para adicionar mais (até marcossvlm10.png): coloque os arquivos e
+  mude "total" em js/config.js.
+
+BOT DO XADREZ  (js/config.js, bloco "bot")
+  nome: "Marcos Ficher"   foto: midia/marcos-ficher.webp
+  frases: as que ele fala na partida (traduções livres de citações de
+  Bobby Fischer). Para trocar, edite a lista; para trocar a foto, substitua
+  o arquivo mantendo o nome.
+
+NOME, @ E INSCRITOS POR ANO  (js/config.js, em "retrospectiva" > "anos")
+  Cada ano tem nome, arroba e inscritos. Ex.:
+    2019: { nome: "Os irmãos", arroba: "@Marcossvlm", inscritos: 19 },
+  O YouTube só mostra o número de hoje, então os anos passados são digitados
+  aqui. Em 2026 (ano atual), inscritos: null mostra o número ao vivo do
+  YouTube. Quando o ano acabar, troque o null por 277.
+
+BONEQUINHO DO TEMPO SEM POSTAR  (js/config.js, em "tempoSemPostar")
+  Dias sem postar -> personagem: 0-5 = 2, 6-7 = 1, 8-15 = 4, 16-23 = 3,
+  24 ou mais = 5. Para mudar, edite o número "ate" ou o "personagem".
+
+BONEQUINHO ESCONDIDO  (js/config.js, em "escondido")
+  Quando alguém clica nele (canto de baixo), aparece uma frase aleatória
+  num balão. Para acrescentar, escreva uma nova frase entre aspas.
+
+VÍDEOS: a página Vídeos tem busca por título e filtro por ano (menu ao lado).
+  A Retrospectiva mostra a lista só do ano que está no slider.
+
+TEMPO SEM POSTAR  (página "Tempo sem postar", no menu de cima)
+  Gráfico das pausas entre vídeos, desde o primeiro vídeo. O menu "Desde
+  2016 (tudo)" mostra tudo; escolher um ano mostra só aquele ano.
+
+RETROSPECTIVA  (pasta "retrospectiva")
+  banner2016.png, pfp2016.png ... banner2026.png, pfp2026.png
+  (2026 = versão atual). Hoje são imagens de exemplo: troque pelas suas
+  mantendo os nomes. Banner: use formato bem largo (ex.: 2560x423).
+
+JOGOS
+  Menu de cima: "Jogos" abre jogos.html, que lista Xadrez, Troll e FNAF.
+  Troll (troll.html): 110 fases. As 10 primeiras estão escritas no começo
+  do arquivo; as outras 100 são geradas (sempre iguais, com semente fixa).
+  FNAF (fnaf.html): o jogo do zip. Os desenhos dos bichos e da caixa de
+  música estão na pasta "sprites FNAF" (amarelo.png, laranja.png, azul.png,
+  vermelho.png, caixa.png, bolinha.png, susto.png). O mapa é desenhado no próprio fnaf.html (não é imagem). Troque o
+  arquivo mantendo o nome. Cada câmera tem seu fundo JPEG (se faltar, a tela fica preta) (lado.jpeg,
+  quintal.jpeg, fundos.jpeg, palco.jpeg) em "sprites FNAF/salas/". Os sons e gifs estão
+  na pasta "fnaf".
+  Painel da esquerda: de vez em quando a ventilação ou as câmeras quebram.
+  Clique no sistema quebrado 4 vezes para consertar. Ventilação quebrada =
+  bateria gasta o dobro. Câmeras quebradas = o monitor chia.
+  Câmeras: clique numa sala verde no mapa (canto inferior direito) para trocar de câmera.
+  Controles: Control segurado apaga a luz do escritório e acende a luz nas
+  vistas de cima e da direita. Toque Control rápido 4 vezes para mandar
+  embora os bichos da janela e da porta; o azul precisa de 5 segundos com a
+  luz acesa.
+  Desenhos do troll: pasta "sprite" (jogador.png, bandeira.png, espinho.png,
+  armadilha.png, chao.png, chao-falso.png, chao-oculto.png). Troque o desenho
+  mantendo o nome do arquivo.
+  Páginas de teste (NÃO aparecem no menu nem na página Jogos; abra pelo endereço):
+    teste-penaltis.html  — pênaltis estilo FIFA (você contra o CPU)
+    (o jogo da velha agora está em Jogos: velha.html)
+  Para mostrar um deles no menu, peça e a gente adiciona em jogos.html e
+  em js/config.js.
+
+  JOGO DA VELHA CONTRA O COMPUTADOR: o Marcossvlm (personagem 1) joga de O e
+  tem falas amigáveis em "velhaBot" no js/config.js.
+
+  JOGO DA VELHA e XADREZ ONLINE: quem cria a sala digita um código e o amigo
+  digita o mesmo código. Não precisa de conta nem de Firebase. Os dois precisam
+  estar com a página aberta. Durante a partida online tem um chat (pede nick).
+  No xadrez online o Marcos Ficher fica calado.
+
+CONFIGURAÇÕES: tudo em js/config.js (chave do YouTube, menu, música, bot,
+inscritos por ano...).
+CORES: css/style.css, no começo (":root").
+
+COLOCAR NO AR: ainda não decidido. Hospedagem (Netlify ou outra) será escolhida depois.
+API DO YOUTUBE: cole a chave em js/config.js, em youtube > apiKey. Sem chave, a retrospectiva usa só os números preenchidos à mão.
+
+SEGURANÇA
+  - Restrinja a chave do YouTube ao endereço do seu site (Google Cloud >
+    Credenciais > sua chave > Restrições de aplicativo > Sites).
+  - Xadrez e velha online não usam servidor nem chave. Os dois jogadores se
+    conectam direto pelo navegador (PeerJS/WebRTC). Só precisam estar com a
+    página aberta ao mesmo tempo, e o código da sala é combinado entre eles.
+    O PeerJS público só serve para apresentá-los. Não há Firebase no site.

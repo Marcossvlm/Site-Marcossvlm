@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vídeos • Marcossvlm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+
+<div class="linha" style="justify-content:space-between">
+  <div><h1 class="titulo">Todos os vídeos</h1><p class="sub" id="total">Carregando...</p></div>
+  <img class="marcos flutua" data-n="1" style="height:150px">
+</div>
+<div class="linha" style="margin:22px 0">
+  <input id="busca" placeholder="🔎 Buscar vídeo..." style="flex:1;min-width:200px">
+  <select id="ano" style="width:auto" aria-label="Filtrar por ano"><option value="">Todos os anos</option></select>
+</div>
+<section class="grade" id="lista"></section>
+</main>
+<script src="js/config.js"></script>
+<script src="js/comum.js"></script>
+<script src="js/youtube.js"></script>
+<script>
+(async () => {
+  try {
+    const canal = await ytCanal();
+    const videos = await ytVideos(canal.uploads);
+    // Busca por título E filtro por ano funcionam juntos (a lógica está em youtube.js)
+    montarVideos({ videos, lista: $("lista"), ano: $("ano"), busca: $("busca"), total: $("total") });
+  } catch (e) { console.warn(e); mostrarErro(document.querySelector("main"), "Não consegui falar com o YouTube."); }
+})();
+</script>
+</body>
+</html>

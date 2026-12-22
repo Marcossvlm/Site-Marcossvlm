@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FNAF • Marcossvlm</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:Arial,sans-serif;color:#fff;user-select:none}
+.cena{position:absolute;inset:0;display:none;align-items:center;justify-content:center;overflow:hidden}
+.cena.on{display:flex}
+.fundo{position:absolute;inset:0;background:#000 center/cover no-repeat}
+.sprite-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lado-luz{opacity:0;transition:opacity .12s}
+
+/* HUD */
+#relogio{position:fixed;top:18px;right:26px;font-size:2.4rem;font-weight:bold;z-index:500;text-shadow:2px 2px 5px #000}
+#bateria{position:fixed;top:72px;right:26px;font-size:1.3rem;font-weight:bold;color:#0f0;z-index:500;text-shadow:0 0 5px #0f0}
+#aviso{position:fixed;top:18px;left:50%;transform:translateX(-50%);font-size:1.4rem;color:#ffd24a;z-index:500;text-shadow:0 0 6px #000;text-align:center;min-width:260px}
+
+/* ESCRITÓRIO */
+#office{background:#222 url('fnaf/es.jpeg') center/cover no-repeat}
+#escuro{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .2s;pointer-events:none;z-index:6}
+.gatilho{position:absolute;cursor:pointer;z-index:10;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.25);border-radius:12px}
+.gatilho-esquerda{top:20%;left:0;width:80px;height:60%}
+.gatilho-notebook{left:45%;bottom:20%;width:200px;height:80px}
+.gatilho-cima{top:0;left:50%;transform:translateX(-50%);width:400px;height:60px}
+.gatilho-direita{top:20%;right:0;width:80px;height:60%}
+
+/* CIMA / DIREITA */
+#cima{background-image:url('fnaf/cimaescuro.jpeg')}
+#cima-luz{position:absolute;inset:0;background:url('fnaf/cimaluz.jpeg') center/cover no-repeat;opacity:0;transition:opacity .1s}
+#direita{background:#050505}
+#direita-luz{position:absolute;inset:0;background:url('fnaf/direitaclaro.jpeg') center/cover no-repeat;opacity:0;transition:opacity .1s}
+.bicho{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);height:min(60vh,520px);width:auto;z-index:4;display:none}
+.bicho.visivel{display:block}
+.reserva{display:none;position:absolute;left:50%;bottom:18%;transform:translateX(-50%);width:160px;height:260px;border-radius:24px;align-items:center;justify-content:center;font-weight:bold;font-size:1.1rem;color:#fff;text-shadow:0 0 4px #000}
+.reserva.visivel{display:flex}
+.aviso-ataque{position:absolute;top:70px;left:50%;transform:translateX(-50%);font-size:1.5rem;color:#ff5050;text-shadow:0 0 8px #000;z-index:20;display:none;text-align:center}
+.progresso{position:absolute;bottom:110px;left:50%;transform:translateX(-50%);font-size:1.2rem;background:rgba(0,0,0,.6);padding:8px 14px;border-radius:10px;z-index:20;display:none}
+
+/* CÂMERAS */
+#cameras{background:#111}
+#cam-fundo{position:absolute;inset:0;background:#000 center/contain no-repeat}
+#estatica{position:absolute;inset:0;background:url('fnaf/chuvisco.gif');opacity:.1;pointer-events:none;z-index:25}
+#cam-nome{position:absolute;top:20px;left:26px;font-size:1.6rem;color:#fff;background:rgba(0,0,0,.5);padding:6px 12px;border-radius:8px;z-index:30}
+#ui-camera{position:absolute;right:20px;bottom:20px;background:rgba(0,0,0,.8);border:2px solid #fff;padding:10px;z-index:30}
+#mapa{width:460px;height:460px;max-width:92vw;max-height:92vw;display:block;border:1px solid #444;touch-action:manipulation}
+#mapa .sala{cursor:pointer}
+#mapa .sala.atual{stroke:#fff;stroke-width:14}
+#caixa-box{position:absolute;bottom:90px;left:26px;width:260px;z-index:30;cursor:pointer;text-align:center}
+#caixa-box img{width:100%;display:block}
+#caixa-box .reserva{position:static;transform:none;width:100%;height:90px;display:none}
+#caixa-box .reserva.visivel{display:flex}
+#caixa-barra{height:14px;background:#333;border:1px solid #fff;margin-top:6px}
+#caixa-nivel{height:100%;width:100%;background:#ffd24a;transition:width .1s}
+#caixa-txt{font-size:.95rem;margin-top:4px;text-shadow:0 0 4px #000}
+
+/* BOTÕES */
+.btn-fechar{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);padding:10px 30px;cursor:pointer;z-index:150;background:#fff;color:#000;border:none;font-weight:bold;font-size:1rem}
+
+/* ANIMAÇÕES */
+#anim{position:fixed;inset:0;z-index:100;background:#000;display:none;align-items:center;justify-content:center}
+#anim.on{display:flex}
+#anim img{width:100%;height:100%;object-fit:cover;display:none}
+#anim img.on{display:block}
+
+/* TELAS DE INÍCIO / FIM */
+.painel-manut{background:rgba(0,0,0,.85);border:2px solid #fff;padding:24px;width:min(460px,90vw);display:flex;flex-direction:column;gap:14px;text-align:center}
+.painel-manut h2{color:#ffd24a;font-size:1.3rem}
+.sistema{border:2px solid #fff;padding:16px;cursor:pointer;background:#111}
+.sistema .nome{font-weight:bold;font-size:1.2rem}
+.sistema .estado{margin-top:6px;color:#0f0}
+.sistema.quebrado{border-color:#ff5050;background:#2a0505}
+.sistema.quebrado .estado{color:#ff5050}
+.dica{color:#aaa;font-size:.9rem}
+#tela{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}
+#tela.oculta{display:none}
+#tela h1{font-size:clamp(2rem,6vw,3.6rem);color:#ffd24a}
+#tela p{max-width:640px;color:#ccc;line-height:1.5}
+#telaIntro{max-width:720px;max-height:58vh;overflow-y:auto;text-align:left;color:#ddd;font-size:.95rem;line-height:1.45;padding-right:8px}
+#telaIntro h2{font-size:1.1rem;color:#ffd24a;margin:12px 0 4px}
+#telaIntro ul{margin:0;padding-left:20px}
+#telaIntro li{margin-bottom:4px}
+#telaIntro.oculta{display:none}
+#tela button{padding:12px 34px;font-size:1.2rem;font-weight:bold;border:none;background:#fff;color:#000;cursor:pointer}
+#susto{position:fixed;inset:0;z-index:180;background:#000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:20px}
+#susto.on{display:flex}
+#susto img{max-width:90%;max-height:70%;object-fit:contain}
+#susto .reserva-susto{font-size:clamp(3rem,10vw,7rem);color:#e02020;font-weight:bold}
+.rodape{position:fixed;bottom:4px;left:0;right:0;text-align:center;font-size:.75rem;color:#777;z-index:4;pointer-events:none}
+.btn-lanterna{display:none;position:fixed;left:10px;bottom:70px;z-index:200;width:132px;height:64px;background:#fff;color:#000;border:3px solid #000;font-weight:bold;font-size:1rem;touch-action:none;user-select:none;-webkit-user-select:none}
+.btn-lanterna.on{background:#ffd54a}
+@media (pointer:coarse){.btn-lanterna{display:block}}
+</style>
+</head>
+<body>
+
+<div id="relogio">12 AM</div>
+<div id="bateria">🔋 100%</div>
+<div id="aviso"></div>
+
+<!-- ESCRITÓRIO -->
+<section id="office" class="cena on">
+  <div id="escuro"></div>
+  <div class="gatilho gatilho-notebook" onclick="abrirCameras()" title="Notebook"></div>
+  <div class="gatilho gatilho-cima" onclick="olharCima()" title="Olhar para cima"></div>
+  <div class="gatilho gatilho-direita" onclick="olharDireita()" title="Olhar para a direita"></div>
+  <div class="gatilho gatilho-esquerda" onclick="abrirEsquerda()" title="Painel da esquerda"></div>
+</section>
+
+<button class="btn-lanterna" id="btnLanterna" aria-label="Lanterna">LANTERNA<br>(segure)</button>
+
+<!-- CIMA (JANELA) -->
+<section id="cima" class="cena fundo">
+  <div id="cima-luz"></div>
+  <div class="aviso-ataque" id="avisoCima">⚠ Tem alguém na janela!</div>
+  <div class="progresso" id="progCima">Toque rápido em Control: 0/4</div>
+  <img class="bicho" id="bichoJanela" alt="">
+  <div class="reserva" id="resJanela" style="background:#e02020">VERMELHO</div>
+  <button class="btn-fechar" onclick="voltarOffice()">VOLTAR</button>
+</section>
+
+<!-- DIREITA (PORTA) -->
+<section id="direita" class="cena fundo">
+  <div id="direita-luz"></div>
+  <div class="aviso-ataque" id="avisoDir">⚠ Tem alguém na porta!</div>
+  <div class="progresso" id="progDir">Toque rápido em Control: 0/4</div>
+  <img class="bicho" id="bichoPorta" alt="">
+  <div class="reserva" id="resPorta"></div>
+  <button class="btn-fechar" onclick="voltarOffice()">VOLTAR</button>
+</section>
+
+<!-- CÂMERAS -->
+<section id="cameras" class="cena">
+  <div id="cam-fundo"></div>
+  <div id="estatica"></div>
+  <div id="cam-nome">CAM 1 • LADO DE FORA</div>
+  <img class="bicho" id="bichoCam" alt="" style="bottom:22%;height:min(50vh,420px)">
+  <div class="reserva" id="resCam" style="bottom:22%"></div>
+  <div id="caixa-box" onclick="darCorda()" title="Clique para dar corda">
+    <img id="caixaImg" src="sprites FNAF/caixa.png" alt="Caixa de música">
+    <div class="reserva" id="resCaixa" style="background:#5a3a22">CAIXA DE MÚSICA</div>
+    <div id="caixa-barra"><div id="caixa-nivel"></div></div>
+    <div id="caixa-txt">Clique na caixa para dar corda</div>
+  </div>
+  <div id="ui-camera">
+    <svg id="mapa" viewBox="0 0 1280 1280" role="img" aria-label="Mapa da casa">
+      <rect width="1280" height="1280" fill="#0b0b0b"/>
+      <g fill="none" stroke="#bbb" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M370 300 H180 V840 H390"/>
+        <path d="M400 360 V560 H610"/>
+        <path d="M690 600 L725 700"/>
+        <path d="M725 700 V840 H960"/>
+        <path d="M550 840 H590 V1090 H1100"/>
+        <path d="M960 830 V1090"/>
+      </g>
+      <g stroke="#0b0b0b" stroke-width="6" font-family="Arial" font-weight="bold" text-anchor="middle">
+        <rect class="sala" data-sala="LADO" onclick="trocarCamera('LADO')" x="370" y="240" width="200" height="120" fill="#3aa33a"/>
+        <text x="470" y="312" font-size="56" fill="#fff" stroke="none">LADO DE FORA</text>
+        <rect class="sala" data-sala="QUINTAL" onclick="trocarCamera('QUINTAL')" x="610" y="520" width="150" height="80" fill="#3aa33a"/>
+        <text x="685" y="568" font-size="52" fill="#fff" stroke="none">QUINTAL</text>
+        <rect class="sala" data-sala="FUNDOS" onclick="trocarCamera('FUNDOS')" x="390" y="770" width="160" height="140" fill="#3aa33a"/>
+        <text x="470" y="848" font-size="56" fill="#fff" stroke="none">FUNDOS</text>
+        <rect class="sala" data-sala="PALCO" onclick="trocarCamera('PALCO')" x="1100" y="1030" width="150" height="120" fill="#3aa33a"/>
+        <text x="1175" y="1100" font-size="56" fill="#fff" stroke="none">PALCO</text>
+      </g>
+      <circle cx="725" cy="700" r="40" fill="#e02020"/>
+      <text x="725" y="668" font-size="56" fill="#e02020" font-weight="bold" text-anchor="middle" font-family="Arial">JANELA</text>
+      <circle cx="960" cy="830" r="40" fill="#e02020"/>
+      <text x="960" y="796" font-size="56" fill="#e02020" font-weight="bold" text-anchor="middle" font-family="Arial">DIREITA</text>
+      <circle cx="720" cy="900" r="56" fill="#00e5ff"/>
+      <text x="720" y="975" font-size="56" fill="#00e5ff" font-weight="bold" text-anchor="middle" font-family="Arial">VOCÊ</text>
+      <g id="mapaBichos"></g>
+    </svg>
+  </div>
+  <button class="btn-fechar" onclick="fecharCameras()">BAIXAR MONITOR</button>
+</section>
+
+<!-- PAINEL DA ESQUERDA (VENTILAÇÃO E CÂMERAS) -->
+<section id="esquerda" class="cena">
+  <div class="painel-manut">
+    <h2>PAINEL DE MANUTENÇÃO</h2>
+    <div class="sistema" id="sisVentilacao" onclick="reparar('ventilacao')">
+      <div class="nome">VENTILAÇÃO</div>
+      <div class="estado" id="estVentilacao"></div>
+    </div>
+    <div class="sistema" id="sisCameras" onclick="reparar('cameras')">
+      <div class="nome">CÂMERAS</div>
+      <div class="estado" id="estCameras"></div>
+    </div>
+    <p class="dica">Quebrado = clique no sistema 4 vezes para reparar.</p>
+  </div>
+  <button class="btn-fechar" onclick="voltarOffice()">VOLTAR</button>
+</section>
+
+<!-- ANIMAÇÕES DE TRANSIÇÃO -->
+<div id="anim">
+  <img id="gif-abrir" src="fnaf/caman.gif" alt="">
+  <img id="gif-fechar" src="fnaf/camanf.gif" alt="">
+  <img id="gif-cima" src="fnaf/cima.gif" alt="">
+  <img id="gif-cimadesce" src="fnaf/cimadesce.gif" alt="">
+</div>
+
+<!-- SUSTO -->
+<div id="susto">
+  <img id="sustoImg" src="sprites FNAF/susto.png" alt="">
+  <div class="reserva-susto" id="sustoTxt"></div>
+  <button class="btn-fechar" style="position:static;transform:none" onclick="recomecar()">RECOMEÇAR</button>
+</div>
+
+<!-- INÍCIO E FIM -->
+<div id="tela">
+  <h1 id="telaTitulo">Five Nights at Bisa's house</h1>
+  <p id="telaTexto">Você está de madrugada no escritório. Sobreviva até as 6 AM. Segure Control para apagar a luz e poupar bateria. Olhe para cima ou para a direita para checar as portas e a janela. Use o notebook do meio para as câmeras.</p>
+  <div id="telaIntro">
+    <h2>Como jogar</h2>
+    <ul>
+      <li>Você está no escritório, de madrugada, das 12 AM às 6 AM. Cada hora dura 45 segundos.</li>
+      <li><b>Luz do escritório:</b> começa acesa. Segure Control (no celular, o botão LANTERNA) para apagar; solte para acender. Com a luz apagada, a bateria recarrega.</li>
+      <li><b>Janela</b> (olhe para cima) e <b>porta</b> (olhe para a direita): começam escuras. Segure Control para acender a lanterna e ver o que está ali. A luz acesa gasta bateria.</li>
+      <li><b>Bateria:</b> a luz, o monitor e as câmeras gastam. Quando ela acaba, o escritório fica escuro. Com a ventilação quebrada, ela gasta o dobro.</li>
+      <li><b>Notebook</b> (no meio): abre as câmeras. Clique numa sala verde do mapa para trocar de câmera.</li>
+      <li><b>Painel da esquerda:</b> quando a ventilação ou as câmeras quebram, clique 4 vezes no sistema quebrado para consertar.</li>
+      <li><b>Caixa de música</b> (nas câmeras): clique para dar corda. Se ela ficar vazia por 4 segundos, a bolinha te pega.</li>
+    </ul>
+    <h2>Os bichos</h2>
+    <ul>
+      <li><b>Vermelho:</b> vem pela janela. Quando estiver na janela, dê 4 toques rápidos em Control (ou no botão LANTERNA) para mandá-lo embora.</li>
+      <li><b>Amarelo:</b> vem pela porta. Quando estiver na porta (vista da direita), dê 4 toques rápidos em Control.</li>
+      <li><b>Laranja:</b> vem pela porta. Mesma coisa do amarelo: 4 toques rápidos na vista da direita.</li>
+      <li><b>Azul:</b> vem pela porta. Na vista da direita, segure a luz acesa por 2,5 segundos. Se soltar antes, recomeça.</li>
+      <li>Se um bicho ficar 7 segundos na janela ou na porta sem ser mandado embora, você leva o susto e perde.</li>
+      <li>Os bichos andam pelas salas. As câmeras mostram onde eles estão.</li>
+    </ul>
+  </div>
+  <button id="telaBotao" onclick="comecar()">COMEÇAR A NOITE</button>
+</div>
+
+<script>
+/* =====================================================================
+   FNAF DO MARCOSSVLM. Toda a configuração (sprites, tempos, mapa) fica aqui.
+   Para trocar um bicho, substitua o arquivo em "sprites FNAF/" com o mesmo nome.
+   ===================================================================== */
+const F = {
+  sprites: "sprites FNAF/",
+  midia: "fnaf/",
+  duracao: 270,            // segundos da noite inteira (6 horas: 45 s cada)
+  bichos: {                // nome -> arquivo e cor de reserva (se o arquivo faltar)
+    amarelo: { arquivo: "amarelo.png", cor: "#f5d000" },
+    laranja: { arquivo: "laranja.png", cor: "#ff7a1a" },
+    azul: { arquivo: "azul.png", cor: "#2a6bff" },
+    vermelho: { arquivo: "vermelho.png", cor: "#e02020" }
+  },
+  /* Fundo JPEG de cada câmera, em sprites FNAF/salas/. Se o arquivo faltar, aparece o fundo padrão. */
+  salas: { LADO: "salas/lado.jpeg", QUINTAL: "salas/quintal.jpeg", FUNDOS: "salas/fundos.jpeg", PALCO: "salas/palco.jpeg" },
+  nomesSalas: { LADO: "LADO DE FORA", QUINTAL: "QUINTAL", FUNDOS: "FUNDOS", PALCO: "PALCO" },
+  // Consumo de bateria por segundo
+  gasto: { base: 0.05, luzEscritorio: 0.2, recarga: 0.9, luzDeLado: 0.6, monitor: 0.2, caixa: 1.5 },
+  caixaCorda: 9,           // quanto cada clique na caixa dá
+  caixaSemCorda: 4,        // segundos com a caixa vazia antes da bolinha te pegar
+  toquesFlick: 4,          // quantos toques rápidos em Control mandam o bicho embora
+  seguraSegundos: 2.5      // segundos segurando a luz para mandar o bicho da porta-hold embora
+};
+
+/* Grafo: onde cada bicho pode andar. As salas de câmera são LADO, QUINTAL, FUNDOS e PALCO.
+   JANELA (vista de cima) e PORTA (vista da direita) são os pontos de ataque. */
+const VIZINHOS = {
+  LADO: ["QUINTAL", "FUNDOS"],
+  QUINTAL: ["LADO", "JANELA"],
+  FUNDOS: ["LADO", "PALCO"],
+  PALCO: ["FUNDOS", "PORTA"],
+  JANELA: ["QUINTAL"],
+  PORTA: ["PALCO"]
+};
+// Cada bicho: onde começa, por onde anda, e como é derrotado
+const DEFINICAO_BICHOS = [
+  { nome: "vermelho", inicio: "QUINTAL", por: ["LADO", "QUINTAL", "JANELA"], ataque: "JANELA", tipo: "flick" },
+  { nome: "amarelo",  inicio: "LADO",    por: ["LADO", "FUNDOS", "PALCO", "PORTA"], ataque: "PORTA", tipo: "flick" },
+  { nome: "laranja",  inicio: "PALCO",   por: ["PALCO", "PORTA"], ataque: "PORTA", tipo: "flick" },
+  { nome: "azul",     inicio: "FUNDOS",  por: ["FUNDOS", "PALCO", "PORTA"], ataque: "PORTA", tipo: "hold" }
+];
+const TEMPO_ATAQUE = { JANELA: 7, PORTA: 7 }; // segundos: se o bicho ficar na janela ou na porta por 7 s sem ser mandado embora, você leva susto
+
+/* ===================== ESTADO ===================== */
+let E;               // estado da partida
+let rodando = false, ultimo = 0, bloqueio = false, segurando = false, tudoPronto = false;
+const sons = {
+  lanterna: new Audio(F.midia + "lanterna.mp3"), abrir: new Audio(F.midia + "camera.mp3"),
+  fechar: new Audio(F.midia + "camerafechando.mp3"), cam: new Audio(F.midia + "cam.mp3")
+};
+
+function novoEstado(){
+  return {
+    t: 0,                     // segundos passados
+    view: "office",           // office | cameras | cima | direita | fim
+    bateria: 100,
+    caixa: 100, caixaVazia: 0,
+    sistemas: { ventilacao: { quebrado: false, cliques: 0 }, cameras: { quebrado: false, cliques: 0 } },
+    proximaFalha: 40 + Math.random() * 30,
+    camera: "LADO",
+    ataques: { JANELA: null, PORTA: null },  // ataque ativo em cada ponto
+    bichos: DEFINICAO_BICHOS.map(d => ({ ...d, no: d.inicio, timer: 6 + Math.random() * 4, emAtaque: false, ataqueNo: null }))
+  };
+}
+
+/* ===================== LUZ ===================== */
+// Escritório: luz acesa por padrão; segurar Control apaga (e recarrega a bateria).
+// Cima e direita: escuro por padrão; segurar Control acende (gasta bateria).
+function luzAcesa(){
+  if (E.bateria <= 0) return false;
+  if (E.view === "office") return !segurando;
+  if (E.view === "cima" || E.view === "direita") return segurando;
+  return false;
+}
+
+/* ===================== MOVIMENTO DOS BICHOS ===================== */
+// Quanto tempo o bicho demora para andar: fica mais rápido conforme a noite passa
+function intervalo(){
+  return (9 + Math.random() * 7) * (1 - 0.25 * (E.t / F.duracao));
+}
+
+function atualizarBichos(dt){
+  E.bichos.forEach(b => {
+    if (b.emAtaque){
+      // Se o bicho está no ponto de ataque, a contagem regressiva dele corre
+      return;
+    }
+    b.timer -= dt;
+    if (b.timer > 0) return;
+    const ops = VIZINHOS[b.no].filter(v => b.por.includes(v));
+    if (!ops.length){ b.timer = intervalo(); return; }
+    const alvo = ops[Math.floor(Math.random() * ops.length)];
+    if ((alvo === "JANELA" || alvo === "PORTA") && E.ataques[alvo]){
+      b.timer = 2;   // o ponto já está ocupado: espera um pouco
+      return;
+    }
+    b.no = alvo;
+    if (alvo === "JANELA" || alvo === "PORTA") comecarAtaque(b, alvo);
+    else b.timer = intervalo();
+  });
+}
+
+function comecarAtaque(b, ponto){
+  b.emAtaque = true; b.ataqueNo = ponto;
+  const tempo = TEMPO_ATAQUE[ponto];
+  E.ataques[ponto] = { bicho: b, tempo, toques: 0, segurado: 0 };
+}
+
+// Resolve o ataque: o bicho vai embora (sucesso) ou te pega (tempo esgotado)
+function terminarAtaque(ponto, sucesso){
+  const a = E.ataques[ponto];
+  if (!a) return;
+  const b = a.bicho;
+  E.ataques[ponto] = null;
+  b.emAtaque = false; b.ataqueNo = null;
+  if (sucesso){
+    b.no = ponto === "JANELA" ? "QUINTAL" : "PALCO";
+    b.timer = intervalo() + 4;
+    aviso(`${b.nome} foi embora!`);
+  } else {
+    morrer(b.nome);
+  }
+}
+
+/* ===================== LOOP ===================== */
+function atualizar(dt){
+  if (E.view === "fim") return;
+  E.t += dt;
+  if (E.t >= F.duracao){ vencer(); return; }
+
+  // FALHAS: de tempos em tempos um sistema quebra (ventilação ou câmeras)
+  E.proximaFalha -= dt;
+  if (E.proximaFalha <= 0){
+    const quebrar = Math.random() < 0.5 ? "ventilacao" : "cameras";
+    if (!E.sistemas[quebrar].quebrado){
+      E.sistemas[quebrar].quebrado = true; E.sistemas[quebrar].cliques = 0;
+      aviso(quebrar === "ventilacao" ? "A ventilação parou! A bateria gasta mais rápido." : "As câmeras caíram! Conserte no painel da esquerda.");
+    }
+    E.proximaFalha = 40 + Math.random() * 30;
+  }
+  const gastoExtra = E.sistemas.ventilacao.quebrado ? 2 : 1;   // ventilação quebrada = o dobro de gasto
+
+  // BATERIA
+  if (E.view === "office"){
+    if (luzAcesa()) E.bateria -= F.gasto.luzEscritorio * dt * gastoExtra;
+    else E.bateria += F.gasto.recarga * dt;      // escuro: recarrega
+  } else if ((E.view === "cima" || E.view === "direita") && luzAcesa()){
+    E.bateria -= F.gasto.luzDeLado * dt * gastoExtra;
+  } else if (E.view === "cameras"){
+    E.bateria -= F.gasto.monitor * dt * gastoExtra;
+  }
+  E.bateria -= F.gasto.base * dt * gastoExtra;   // consumo constante, mesmo sem usar nada (no meio da noite)
+  E.bateria = Math.max(0, Math.min(100, E.bateria));
+
+  // CAIXA DE MÚSICA: sempre descendo, mas só se corda com a caixa aberta (câmeras)
+  E.caixa = Math.max(0, E.caixa - F.gasto.caixa * dt);
+  if (E.caixa <= 0){
+    E.caixaVazia += dt;
+    if (E.caixaVazia >= F.caixaSemCorda) { morrer("bolinha"); return; }
+  } else E.caixaVazia = 0;
+
+  // ATAQUE COM LUZ SEGURADA (porta hold): precisa segurar a luz por 5 segundos
+  const aPorta = E.ataques.PORTA;
+  if (aPorta && aPorta.bicho.tipo === "hold"){
+    if (E.view === "direita" && luzAcesa()) aPorta.segurado += dt;
+    else aPorta.segurado = 0;
+    if (aPorta.segurado >= F.seguraSegundos){ terminarAtaque("PORTA", true); }
+  }
+  // Contagem de cada ataque
+  ["JANELA", "PORTA"].forEach(p => {
+    const a = E.ataques[p];
+    if (!a) return;
+    a.tempo -= dt;
+    if (a.tempo <= 0) terminarAtaque(p, false);   // 7 s ignorado = susto
+  });
+
+  atualizarBichos(dt);
+  desenhar();
+}
+
+function vencer(){
+  E.view = "fim";
+  mostrarTela("6 AM 🎉", "Você sobreviveu à noite! Quer jogar de novo?", "JOGAR DE NOVO", () => recomecar());
+}
+
+function morrer(quem){
+  if (E.view === "fim") return;
+  E.view = "fim";
+  const msg = quem === "bolinha" ? "A bolinha te pegou!" : `${quem.toUpperCase()} te pegou!`;
+  document.getElementById("sustoTxt").textContent = msg;
+  const img = document.getElementById("sustoImg");
+  img.onerror = () => { img.style.display = "none"; };   // sem imagem, fica só o texto
+  img.style.display = "";
+  img.src = F.sprites + "susto.png";
+  document.getElementById("susto").classList.add("on");
+}
+
+function recomecar(){
+  document.getElementById("susto").classList.remove("on");
+  document.getElementById("tela").classList.add("oculta");
+  E = novoEstado();
+  segurando = false; bloqueio = false;
+  mostrarCena("office");
+  desenhar();
+}
+
+function comecar(){
+  document.getElementById("tela").classList.add("oculta");
+  E = novoEstado();
+  if (!rodando){ rodando = true; ultimo = performance.now(); requestAnimationFrame(passo); }
+  mostrarCena("office");
+  aviso("Segure Control para apagar a luz do escritório");
+  desenhar();
+}
+
+function mostrarTela(titulo, texto, botao, acao){
+  document.getElementById("telaIntro").classList.add("oculta");
+  document.getElementById("telaTitulo").textContent = titulo;
+  document.getElementById("telaTexto").textContent = texto;
+  const b = document.getElementById("telaBotao");
+  b.textContent = botao; b.onclick = acao;
+  document.getElementById("tela").classList.remove("oculta");
+}
+
+function passo(agora){
+  const dt = Math.min(0.1, (agora - ultimo) / 1000);
+  ultimo = agora;
+  if (E && E.view !== "fim") atualizar(dt);
+  requestAnimationFrame(passo);
+}
+
+/* ===================== TELAS ===================== */
+function mostrarCena(nome){
+  E.view = nome === "fim" ? E.view : nome;
+  ["office", "cima", "direita", "cameras", "esquerda"].forEach(c => {
+    document.getElementById(c).classList.toggle("on", c === nome);
+  });
+  desenhar();
+}
+
+function aviso(texto){
+  const el = document.getElementById("aviso");
+  el.textContent = texto;
+  clearTimeout(aviso.t); aviso.t = setTimeout(() => el.textContent = "", 2600);
+}
+
+/* ===================== DESENHO ===================== */
+function desenhar(){
+  if (!E) return;
+  // relógio e bateria
+  const h = Math.min(6, Math.floor(E.t / (F.duracao / 6)));
+  document.getElementById("relogio").textContent = (h === 0 ? 12 : h) + " AM";
+  const bat = document.getElementById("bateria");
+  bat.textContent = "🔋 " + Math.floor(E.bateria) + "%";
+  bat.style.color = E.bateria < 20 ? "#ff5050" : "#0f0";
+
+  // escritório: escuro quando Control é segurado ou bateria acabou
+  document.getElementById("escuro").style.opacity = luzAcesa() ? "0" : "1";
+  // cima e direita
+  document.getElementById("cima-luz").style.opacity = (E.view === "cima" && luzAcesa()) ? "1" : "0";
+  document.getElementById("direita-luz").style.opacity = (E.view === "direita" && luzAcesa()) ? "1" : "0";
+
+  // Bichos da janela e da porta: só aparecem se a luz está acesa naquela vista
+  desenharPonto("JANELA", "bichoJanela", "resJanela", "avisoCima", "progCima", "cima");
+  desenharPonto("PORTA", "bichoPorta", "resPorta", "avisoDir", "progDir", "direita");
+
+  // câmeras
+  document.getElementById("cam-nome").textContent = "CAM • " + F.nomesSalas[E.camera];
+  desenharMapa();
+  if (E.view === "esquerda") desenharSistemas();
+  // Fundo da câmera: a foto da sala vira o fundo de tela cheia. Troca só quando muda de câmera.
+  const fundo = document.getElementById("cam-fundo");
+  if (fundo.dataset.sala !== E.camera){
+    fundo.dataset.sala = E.camera;
+    const url = F.sprites + F.salas[E.camera];
+    const im = new Image();
+    im.onload = () => { if (fundo.dataset.sala === E.camera) fundo.style.backgroundImage = `url("${url}")`; };
+    im.onerror = () => { if (fundo.dataset.sala === E.camera) fundo.style.backgroundImage = "none"; };
+    im.src = url;
+  }
+  const bichoNaSala = E.bichos.find(b => b.no === E.camera && !b.emAtaque);
+  const bichoCam = document.getElementById("bichoCam");
+  const resCam = document.getElementById("resCam");
+  // câmeras quebradas: a tela chia e os bichos somem do monitor
+  document.getElementById("estatica").style.opacity = E.sistemas.cameras.quebrado ? "0.9" : ".1";
+  if (E.view === "cameras" && bichoNaSala && !E.sistemas.cameras.quebrado){
+    mostrarBicho(bichoCam, resCam, bichoNaSala);
+  } else {
+    bichoCam.classList.remove("visivel"); resCam.classList.remove("visivel");
+  }
+  // caixa de música
+  document.getElementById("caixa-nivel").style.width = E.caixa + "%";
+  document.getElementById("caixa-nivel").style.background = E.caixa < 25 ? "#ff5050" : "#ffd24a";
+  document.getElementById("caixa-txt").textContent = E.caixa <= 0 ? "VAZIA! Clique para dar corda!" : "Clique na caixa para dar corda";
+}
+
+// Mostra o sprite do bicho (ou o quadrado colorido de reserva, se o arquivo faltar).
+// O arquivo só é trocado quando muda de bicho, para não recarregar a cada quadro.
+function mostrarBicho(img, res, b){
+  const cfg = F.bichos[b.nome];
+  if (img.dataset.bicho !== b.nome){
+    img.dataset.bicho = b.nome; img.dataset.falhou = "";
+    img.onerror = () => { img.dataset.falhou = "1"; };
+    img.src = F.sprites + cfg.arquivo;
+  }
+  if (img.dataset.falhou){            // arquivo faltou: quadrado colorido com o nome
+    img.classList.remove("visivel");
+    res.textContent = b.nome.toUpperCase(); res.style.background = cfg.cor; res.classList.add("visivel");
+  } else {
+    img.classList.add("visivel"); res.classList.remove("visivel");
+  }
+}
+
+function desenharPonto(ponto, idImg, idRes, idAviso, idProg, view){
+  const img = document.getElementById(idImg), res = document.getElementById(idRes);
+  const av = document.getElementById(idAviso), prog = document.getElementById(idProg);
+  const a = E.ataques[ponto];
+  av.style.display = a ? "block" : "none";
+  if (!a){ img.classList.remove("visivel"); res.classList.remove("visivel"); prog.style.display = "none"; return; }
+  prog.style.display = "block";
+  if (a.bicho.tipo === "flick") prog.textContent = `Toque rápido em Control: ${a.toques}/${F.toquesFlick}`;
+  else prog.textContent = `Segure Control com a luz acesa: ${a.segurado.toFixed(1)}/${F.seguraSegundos} s`;
+  if (E.view === view && luzAcesa()) mostrarBicho(img, res, a.bicho);
+  else { img.classList.remove("visivel"); res.classList.remove("visivel"); }
+}
+
+/* Posição de cada sala no mapa (centro), igual ao esboço */
+const NOS_MAPA = { LADO: [470, 300], QUINTAL: [685, 560], FUNDOS: [470, 840], PALCO: [1175, 1090], JANELA: [725, 700], PORTA: [960, 830] };
+function desenharMapa(){
+  document.querySelectorAll("#mapa .sala").forEach(r => r.classList.toggle("atual", r.dataset.sala === E.camera));
+  const grupo = document.getElementById("mapaBichos");
+  if (!grupo.childElementCount){
+    grupo.innerHTML = E.bichos.map(b => `<circle id="mapa-${b.nome}" r="34" fill="${F.bichos[b.nome].cor}" stroke="#fff" stroke-width="5"/>`).join("");
+  }
+  // bichos que estão no mesmo lugar são separados um pouco
+  const contagem = {};
+  E.bichos.forEach(b => {
+    const c = document.getElementById("mapa-" + b.nome), p = NOS_MAPA[b.no];
+    if (!c || !p) return;
+    const i = contagem[b.no] = (contagem[b.no] || 0) + 1;
+    c.setAttribute("cx", p[0] + (i - 1) * 70 - 35); c.setAttribute("cy", p[1] - 60);
+  });
+}
+
+/* ===================== AÇÕES ===================== */
+function animar(id, depois){
+  bloqueio = true;
+  const anim = document.getElementById("anim");
+  ["gif-abrir", "gif-fechar", "gif-cima", "gif-cimadesce"].forEach(g => document.getElementById(g).classList.remove("on"));
+  const g = document.getElementById(id);
+  g.src = g.src.split("?")[0] + "?t=" + Date.now();
+  g.classList.add("on");
+  anim.classList.add("on");
+  setTimeout(() => {
+    anim.classList.remove("on");
+    g.classList.remove("on");
+    bloqueio = false;
+    depois();
+  }, 850);
+}
+
+function abrirCameras(){
+  if (!E || E.view !== "office" || bloqueio || segurando) return;
+  sons.abrir.play().catch(() => {});
+  animar("gif-abrir", () => { mostrarCena("cameras"); });
+}
+function fecharCameras(){
+  if (!E || E.view !== "cameras" || bloqueio) return;
+  sons.fechar.play().catch(() => {});
+  animar("gif-fechar", () => { mostrarCena("office"); });
+}
+function trocarCamera(sala){
+  E.camera = sala;
+  sons.cam.play().catch(() => {});
+  desenhar();
+}
+function olharCima(){
+  if (!E || E.view !== "office" || bloqueio || segurando) return;
+  animar("gif-cima", () => mostrarCena("cima"));
+}
+function abrirEsquerda(){
+  if (!E || E.view !== "office" || bloqueio || segurando) return;
+  mostrarCena("esquerda");
+}
+// Clicar no sistema quebrado: 4 cliques consertam
+function reparar(sistema){
+  if (!E || E.view !== "esquerda") return;
+  const s = E.sistemas[sistema];
+  if (!s.quebrado) return;
+  s.cliques++;
+  if (s.cliques >= 4){ s.quebrado = false; s.cliques = 0; aviso((sistema === "ventilacao" ? "Ventilação" : "Câmeras") + " consertada!"); }
+  desenhar();
+}
+function desenharSistemas(){
+  ["ventilacao", "cameras"].forEach(k => {
+    const s = E.sistemas[k], el = document.getElementById(k === "ventilacao" ? "sisVentilacao" : "sisCameras");
+    el.classList.toggle("quebrado", s.quebrado);
+    document.getElementById(k === "ventilacao" ? "estVentilacao" : "estCameras").textContent =
+      s.quebrado ? `QUEBRADO • conserte: ${s.cliques}/4` : "Funcionando";
+  });
+}
+function voltarOffice(){
+  if (!E || bloqueio || E.view === "office" || E.view === "fim") return;
+  if (E.view === "cima") animar("gif-cimadesce", () => mostrarCena("office"));
+  else mostrarCena("office");
+}
+function olharDireita(){
+  if (!E || E.view !== "office" || bloqueio || segurando) return;
+  mostrarCena("direita");
+}
+// Caixa de música: cada clique dá corda
+function darCorda(){
+  if (!E || E.view !== "cameras") return;
+  E.caixa = Math.min(100, E.caixa + F.caixaCorda);
+  E.caixaVazia = 0;
+  desenhar();
+}
+
+/* ===================== TECLADO ===================== */
+document.addEventListener("keydown", e => {
+  if (e.key !== "Control" || !E || E.view === "fim") return;
+  if (e.repeat) return;
+  apertarLuz();
+});
+document.addEventListener("keyup", e => {
+  if (e.key !== "Control" || !E) return;
+  soltarLuz();
+});
+// Lanterna: segurar acende (ou apaga no escritório), soltar desliga. Usada pela tecla Control e pelo botão de toque.
+function apertarLuz(){
+  segurando = true;
+  if (E.view === "office") sons.lanterna.play().catch(() => {});
+  // Toques rápidos contam nos ataques da janela e da porta quando você está olhando para eles
+  if (E.view === "cima" && E.ataques.JANELA && E.ataques.JANELA.bicho.tipo === "flick"){
+    contarToque("JANELA");
+  }
+  if (E.view === "direita" && E.ataques.PORTA && E.ataques.PORTA.bicho.tipo === "flick"){
+    contarToque("PORTA");
+  }
+  desenhar();
+}
+function soltarLuz(){
+  segurando = false;
+  if (E.ataques.PORTA && E.ataques.PORTA.bicho.tipo === "hold") E.ataques.PORTA.segurado = 0;
+  desenhar();
+}
+const btnLanterna = document.getElementById("btnLanterna");
+btnLanterna.addEventListener("pointerdown", e => {
+  e.preventDefault();
+  if (!E || E.view === "fim") return;
+  btnLanterna.classList.add("on");
+  apertarLuz();
+});
+["pointerup", "pointercancel", "pointerleave"].forEach(ev => btnLanterna.addEventListener(ev, () => {
+  if (!btnLanterna.classList.contains("on")) return;
+  btnLanterna.classList.remove("on");
+  if (E) soltarLuz();
+}));
+function contarToque(ponto){
+  const a = E.ataques[ponto];
+  if (!a) return;
+  a.toques++;
+  if (a.toques >= F.toquesFlick) terminarAtaque(ponto, true);
+}
+
+/* Clique no monitor / caixa já tratados nos botões. Ao sair da janela, solta Control. */
+addEventListener("blur", () => { segurando = false; });
+</script>
+</body>
+</html>

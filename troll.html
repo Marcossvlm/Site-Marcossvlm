@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troll • Marcossvlm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.touch-troll{display:none;justify-content:space-between;gap:10px;max-width:640px;margin:10px auto;padding:0 12px}
+.touch-troll button{flex:1;height:70px;font-size:1.2rem;font-weight:bold;background:#fff;color:#000;border:3px solid #000;touch-action:none;user-select:none;-webkit-user-select:none}
+.touch-troll button.on{background:#ffd54a}
+@media (pointer:coarse){.touch-troll{display:flex}}
+</style>
+</head>
+<body>
+<main>
+
+<h1 class="titulo" style="text-align:center">Troll 😈</h1>
+<p class="sub" style="text-align:center">Estilo "I Want to Be the Guy": o chão mente, o teto ataca e a bandeira foge. Use ← → e Espaço.</p>
+<div style="max-width:640px;margin:18px auto"><canvas id="c" width="640" height="360" tabindex="0" style="width:100%;height:auto;border-radius:14px;outline:none"></canvas></div>
+<div class="touch-troll" id="touchTroll">
+  <button data-k="ArrowLeft">◀ ESQUERDA</button>
+  <button data-k="Space">PULAR</button>
+  <button data-k="ArrowRight">DIREITA ▶</button>
+</div>
+<div class="coord"><button class="btn" id="reiniciar">🔄 Recomeçar do zero</button></div>
+
+</main>
+<script src="js/config.js"></script>
+<script src="js/comum.js"></script>
+<script>
+/* TROLL.
+   Plataforma com 10 fases. Os desenhos ficam na pasta "sprite" (jogador.png, bandeira.png, espinho.png, armadilha.png, chao.png, chao-falso.png, chao-oculto.png). Se um desenho faltar, aparece um quadrado colorido no lugar.
+   Para criar uma fase nova, copie uma das fases abaixo e mude os números. */
+const cv = $("c"), g = cv.getContext("2d"), W = 640, H = 360;
+
+const FUNDO_CACHE = document.createElement("canvas");   // o gradiente é pintado uma única vez
+FUNDO_CACHE.width = W; FUNDO_CACHE.height = H;
+{ const fc = FUNDO_CACHE.getContext("2d"), grad = fc.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, "#1b2d5a"); grad.addColorStop(1, "#0a1020"); fc.fillStyle = grad; fc.fillRect(0, 0, W, H); }
+
+const SPR = {};
+["jogador", "bandeira", "espinho", "armadilha", "chao", "chao-falso", "chao-oculto"].forEach(n => {
+  const i = new Image(); i.src = "sprite/" + n + ".png"; SPR[n] = i;
+});
+function spr(nome, x, y, w, h, corReserva, espelhar = false){
+  const i = SPR[nome];
+  if (i.complete && i.naturalWidth > 0){
+    if (espelhar){ g.save(); g.translate(x + w, 0); g.scale(-1, 1); g.drawImage(i, 0, y, w, h); g.restore(); }
+    else g.drawImage(i, x, y, w, h);
+  }
+  else { g.fillStyle = corReserva; g.fillRect(x, y, w, h); }
+}
+
+const teclas = {};
+addEventListener("keydown", e => { teclas[e.code] = true; if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault(); });
+addEventListener("keyup", e => teclas[e.code] = false);
+// Botões de toque (celular): mesmos comandos do teclado
+document.querySelectorAll("#touchTroll button").forEach(b => {
+  const k = b.dataset.k;
+  b.addEventListener("pointerdown", e => { e.preventDefault(); teclas[k] = true; b.classList.add("on"); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(ev => b.addEventListener(ev, () => { teclas[k] = false; b.classList.remove("on"); }));
+});
+const algum = (...c) => c.some(k => teclas[k]);
+const colide = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
+const MSG = {
+  buraco: "Cuidado com o buraco 🕳️",
+  falso: "Chão de mentira 🤥",
+  espinho: "Espinho? Sério? 🌵",
+  armadilha: "Quem coloca bloco no teto?! 🙃"
+};
+
+// Bloco de teto: começa acima da tela e cai quando você passa de "gatilho"
+const teto = (x, gatilho) => ({ x, y: -70, w: 34, h: 34, gatilho, alvo: 250 });
+
+const FASES_BASE = [
+  { titulo: "O buraco",
+    ini: { x: 40, y: 280 },
+    solidos: [
+      { x: 0, y: 330, w: 200, h: 30 },
+      { x: 280, y: 330, w: 360, h: 30 },
+      { x: 330, y: 255, w: 70, h: 12, falso: true },
+      { x: 470, y: 225, w: 90, h: 12, oculto: true }
+    ],
+    espinhos: [{ x: 540, y: 316, w: 30, h: 14 }],
+    armadilhas: [teto(150, 160)],
+    bandeira: { x: 600, y: 290, w: 20, h: 40 } },
+
+  { titulo: "A bandeira foge",
+    ini: { x: 600, y: 280 },
+    solidos: [
+      { x: 0, y: 330, w: 300, h: 30 },
+      { x: 340, y: 330, w: 300, h: 30 },
+      { x: 120, y: 250, w: 100, h: 12 },
+      { x: 380, y: 200, w: 100, h: 12, oculto: true }
+    ],
+    espinhos: [{ x: 460, y: 316, w: 40, h: 14 }],
+    armadilhas: [],
+    bandeira: { x: 20, y: 290, w: 20, h: 40, foge: true, destino: 590 } },
+
+  { titulo: "Chão de mentira",
+    ini: { x: 40, y: 280 },
+    solidos: [
+      { x: 0, y: 330, w: 160, h: 30 },
+      { x: 400, y: 330, w: 240, h: 30 },
+      { x: 170, y: 280, w: 50, h: 12, falso: true },
+      { x: 240, y: 260, w: 50, h: 12, falso: true },
+      { x: 310, y: 280, w: 50, h: 12, falso: true }
+    ],
+    espinhos: [],
+    armadilhas: [],
+    bandeira: { x: 600, y: 290, w: 20, h: 40 } },
+
+  { titulo: "Teto cheio de blocos",
+    ini: { x: 40, y: 280 },
+    solidos: [{ x: 0, y: 330, w: 640, h: 30 }],
+    espinhos: [{ x: 250, y: 316, w: 30, h: 14 }, { x: 400, y: 316, w: 30, h: 14 }],
+    armadilhas: [teto(180, 150), teto(330, 300), teto(480, 450)],
+    bandeira: { x: 600, y: 290, w: 20, h: 40 } },
+
+  { titulo: "O chão invisível",
+    ini: { x: 40, y: 280 },
+    solidos: [
+      { x: 0, y: 330, w: 190, h: 30 },
+      { x: 300, y: 330, w: 340, h: 30 },
+      { x: 220, y: 270, w: 60, h: 12, oculto: true }
+    ],
+    espinhos: [],
+    armadilhas: [],
+    bandeira: { x: 600, y: 290, w: 20, h: 40 } },
+
+  { titulo: "Espinhos em fila",
+    ini: { x: 40, y: 280 },
+    solidos: [{ x: 0, y: 330, w: 640, h: 30 }],
+    espinhos: [
+      { x: 120, y: 316, w: 30, h: 14 }, { x: 260, y: 316, w: 30, h: 14 },
+      { x: 400, y: 316, w: 30, h: 14 }, { x: 540, y: 316, w: 30, h: 14 }
+    ],
+    armadilhas: [],
+    bandeira: { x: 600, y: 290, w: 20, h: 40 } },
+
+  { titulo: "Sumiço e teto",
+    ini: { x: 40, y: 280 },
+    solidos: [
+      { x: 0, y: 330, w: 220, h: 30 },
+      { x: 300, y: 330, w: 340, h: 30 },
+      { x: 240, y: 270, w: 40, h: 12, oculto: true }
+    ],
+    espinhos: [{ x: 350, y: 316, w: 30, h: 14 }],
+    armadilhas: [teto(470, 440)],
+    bandeira: { x: 600, y: 290, w: 20, h: 40 } },
+
+  { titulo: "Corre pra trás",
+    ini: { x: 600, y: 280 },
+    solidos: [{ x: 0, y: 330, w: 640, h: 30 }],
+    espinhos: [{ x: 420, y: 316, w: 30, h: 14 }, { x: 250, y: 316, w: 30, h: 14 }],
+    armadilhas: [teto(500, 520)],
+    bandeira: { x: 20, y: 290, w: 20, h: 40, foge: true, destino: 600 } },
+
+  { titulo: "Plataformas e falsos",
+    ini: { x: 40, y: 280 },
+    solidos: [
+      { x: 0, y: 330, w: 150, h: 30 },
+      { x: 230, y: 330, w: 410, h: 30 },
+      { x: 160, y: 280, w: 50, h: 12, falso: true }
+    ],
+    espinhos: [{ x: 300, y: 316, w: 30, h: 14 }, { x: 420, y: 316, w: 30, h: 14 }],
+    armadilhas: [teto(360, 330)],
+    bandeira: { x: 600, y: 290, w: 20, h: 40 } },
+
+  { titulo: "Quase o fim",
+    ini: { x: 40, y: 280 },
+    solidos: [
+      { x: 0, y: 330, w: 300, h: 30 },
+      { x: 340, y: 330, w: 300, h: 30 },
+      { x: 300, y: 260, w: 40, h: 12, falso: true }
+    ],
+    espinhos: [{ x: 160, y: 316, w: 30, h: 14 }, { x: 560, y: 316, w: 30, h: 14 }],
+    armadilhas: [teto(500, 440)],
+    bandeira: { x: 600, y: 290, w: 20, h: 40 } }
+];
+
+/* ---------- FASES GERADAS (100 a mais) ----------
+   Cada fase sai sempre igual (semente fixa). A dificuldade sobe da 1 para a 100:
+   mais buracos, mais espinhos, mais blocos no teto, e a bandeira foge mais vezes.
+   Buracos têm no máximo 80 px (dá para pular) e nenhum espinho fica colado num buraco. */
+function gerador(semente){
+  return function(){
+    semente |= 0; semente = semente + 0x6D2B79F5 | 0;
+    let t = Math.imul(semente ^ semente >>> 15, 1 | semente);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function gerarFases(qtd){
+  const lista = [];
+  for (let k = 0; k < qtd; k++){
+    const r = gerador(1000 + k * 7919), d = k / (qtd - 1);          // d: 0 = fácil, 1 = difícil
+    const entre = (a, b) => a + Math.floor(r() * (b - a + 1));
+    // buracos no chão
+    const pits = [], queroBuracos = 1 + Math.floor(d * 3 + r() * 1.5);
+    for (let t = 0; t < 200 && pits.length < queroBuracos; t++){
+      const w = entre(40, 80), x = entre(120, 540 - w);
+      if (pits.every(q => Math.abs(q.x - x) >= 130)) pits.push({ x, w });
+    }
+    pits.sort((a, b) => a.x - b.x);
+    const solidos = []; let cur = 0;
+    pits.forEach(q => { solidos.push({ x: cur, y: 330, w: q.x - cur, h: 30 }); cur = q.x + q.w; });
+    solidos.push({ x: cur, y: 330, w: 640 - cur, h: 30 });
+    // degraus sobre alguns buracos: ora de mentira, ora invisíveis
+    pits.forEach(q => {
+      if (r() < .5 + d * .3){
+        const falso = r() < .5;
+        solidos.push({ x: q.x + 8, y: falso ? 280 : 270, w: Math.max(20, q.w - 16), h: 12, falso, oculto: !falso });
+      }
+    });
+    // espinhos no chão, longe dos buracos e uns dos outros
+    const espinhos = [], longeDeBuraco = x => pits.every(q => x + 30 < q.x - 40 || x > q.x + q.w + 40);
+    const queroEspinhos = entre(0, Math.ceil(1 + d * 6));
+    for (let t = 0; t < 60 && espinhos.length < queroEspinhos; t++){
+      const x = entre(100, 560);
+      if (!longeDeBuraco(x) || espinhos.some(e => Math.abs(e.x - x) < 100)) continue;
+      espinhos.push({ x, y: 316, w: 30, h: 14 });
+    }
+    // blocos do teto: caem quando você chega perto
+    const armadilhas = [];
+    for (let t = 0; t < entre(0, Math.floor(d * 3) + 1); t++){
+      const x = entre(200, 560);
+      armadilhas.push({ x, y: -70, w: 34, h: 34, gatilho: x - 70, alvo: 250 });
+    }
+    // às vezes a bandeira some do fim e aparece longe, depois que você chega perto
+    const foge = r() < .15 + d * .25;
+    const bandeira = foge
+      ? { x: 600, y: 290, w: 20, h: 40, foge: true, destino: 20 }
+      : { x: 600, y: 290, w: 20, h: 40 };
+    lista.push({ titulo: "Desafio " + (k + 1), ini: { x: 40, y: 280 }, solidos, espinhos, armadilhas, bandeira });
+  }
+  return lista;
+}
+const FASES = FASES_BASE.concat(gerarFases(100));
+
+let fase = 0, mortes = 0, p, msg = "", msgAte = 0, pausa = false;
+
+function iniciar(n){
+  fase = n;
+  const L = FASES[n];
+  p = { x: L.ini.x, y: L.ini.y, w: 18, h: 24, vx: 0, vy: 0, chao: false, em: null, caiuFalso: false, olhaDir: -1 };
+  L.solidos.forEach(s => { s.gone = false; s.tempo = 0; s.revelado = false; });
+  L.armadilhas.forEach(a => { a.caindo = false; a.y = -70; });
+  const B = L.bandeira;
+  if (B.inicio === undefined) B.inicio = B.x;
+  B.x = B.inicio; B.trocou = false;
+}
+function dizer(t, ms = 2200){ msg = t; msgAte = performance.now() + ms; }
+function morrer(causa){
+  mortes++;
+  iniciar(fase);                 // recomeça a fase
+  dizer(MSG[causa]);             // a mensagem da morte aparece por cima
+}
+function venceu(){
+  pausa = true;
+  if (fase === FASES.length - 1){ dizer("Você zerou... ou não? 😈 Clique em Recomeçar.", 999999); return; }
+  dizer(`Fase ${fase + 1} zerada... mas a próxima é pior 😈`, 1800);
+  setTimeout(() => {
+    pausa = false; iniciar(fase + 1);
+    dizer(`Fase ${fase + 1}: ${FASES[fase].titulo}`, 2600);
+  }, 1800);
+}
+
+function atualizar(){
+  const L = FASES[fase];
+  const sol = L.solidos.filter(s => !s.gone);
+  p.vx = (algum("ArrowLeft", "KeyA") ? -3 : 0) + (algum("ArrowRight", "KeyD") ? 3 : 0);
+  if (p.vx > 0) p.olhaDir = 1; else if (p.vx < 0) p.olhaDir = -1;   // guarda para onde ele olha
+  if (algum("Space", "ArrowUp", "KeyW") && p.chao){ p.vy = -10.5; p.chao = false; }
+
+  p.x += p.vx;                                          // eixo X
+  sol.forEach(s => { if (colide(p, s)){ if (p.vx > 0) p.x = s.x - p.w; else if (p.vx < 0) p.x = s.x + s.w; } });
+
+  const pisoAnt = p.em; p.em = null;                    // eixo Y
+  p.vy = Math.min(p.vy + .55, 14); p.y += p.vy; p.chao = false;
+  sol.forEach(s => {
+    if (!colide(p, s)) return;
+    if (p.vy > 0){ p.y = s.y - p.h; p.chao = true; p.em = s; } else p.y = s.y + s.h;
+    p.vy = 0;
+    if (s.oculto && !s.revelado){ s.revelado = true; dizer("Chão invisível! 👻"); }
+  });
+
+  if (p.em && p.em.falso){                              // chão de mentira: desmorona se você fica em cima
+    if (p.em !== pisoAnt) p.em.tempo = 0;
+    p.em.tempo++;
+    if (p.em.tempo > 25){ p.em.gone = true; p.em = null; p.chao = false; p.caiuFalso = true; }
+  }
+
+  for (const a of L.armadilhas){                        // teto
+    if (!a.caindo && p.x > a.gatilho) a.caindo = true;
+    if (a.caindo && a.y < a.alvo) a.y += 7;
+    if (colide(p, a)) return morrer("armadilha");
+  }
+  if (L.espinhos.some(e => colide(p, e))) return morrer("espinho");
+  if (p.y > H + 40) return morrer(p.caiuFalso ? "falso" : "buraco");
+
+  const B = L.bandeira;                                 // bandeira que foge
+  if (B.foge && !B.trocou && Math.abs(p.x - B.x) < 70){ B.x = B.destino; B.trocou = true; dizer("A bandeira fugiu! 🏃"); }
+  if (colide(p, B)) venceu();
+}
+
+function desenhar(){
+  const L = FASES[fase], agora = performance.now();
+  g.drawImage(FUNDO_CACHE, 0, 0);
+  L.solidos.forEach(s => {
+    if (s.gone || (s.oculto && !s.revelado)) return;
+    const nome = s.falso ? "chao-falso" : s.oculto ? "chao-oculto" : "chao";
+    spr(nome, s.x, s.y, s.w, s.h, s.falso ? "#8a6a3a" : "#4caf50");
+  });
+  L.espinhos.forEach(e => spr("espinho", e.x, e.y, e.w, e.h, "#ddd"));
+  L.armadilhas.forEach(a => spr("armadilha", a.x, a.y, a.w, a.h, "#666"));
+  const B = L.bandeira;
+  spr("bandeira", B.x, B.y, B.w, B.h, "#fff");
+  spr("jogador", p.x, p.y, p.w, p.h, "#ff7a59", p.olhaDir === 1);   // o desenho olha para a esquerda; quando anda para a direita, é espelhado
+
+  g.fillStyle = "rgba(0,0,0,.45)"; g.fillRect(0, 0, W, 26);
+  g.fillStyle = "#fff"; g.font = "bold 14px 'Comic Neue', Arial";
+  g.fillText(`Fase ${fase + 1}/${FASES.length} • ${L.titulo} • Mortes: ${mortes}`, 10, 18);
+  if (msg && agora < msgAte){
+    g.font = "bold 22px 'Comic Neue', Arial"; g.textAlign = "center"; g.fillStyle = "#ffd24a";
+    g.fillText(msg, W / 2, 80); g.textAlign = "left";
+  }
+}
+
+function frame(){ if (!pausa) atualizar(); desenhar(); requestAnimationFrame(frame); }
+
+$("reiniciar").onclick = () => { mortes = 0; pausa = false; iniciar(0); dizer(`Fase 1: ${FASES[0].titulo}`, 2600); };
+iniciar(0);
+dizer(`Fase 1: ${FASES[0].titulo}`, 2600);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
