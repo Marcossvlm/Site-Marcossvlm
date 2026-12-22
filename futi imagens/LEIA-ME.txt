@@ -1,0 +1,17 @@
+Imagens dos botões do menu do FUTI (formato .jpg)
+
+Coloque aqui, com estes nomes exatos:
+  quick.jpg       -> PARTIDA RÁPIDA
+  online.jpg      -> ONLINE 1V1 / 2V2
+  cup.jpg         -> COPA / MATA-MATA
+  training.jpg    -> TREINO
+  coop.jpg        -> CO-OP 1V1
+  coopOnline.jpg  -> CO-OP 2V2 ONLINE
+  cpuvcpu.jpg     -> IA VS IA
+  pens.jpg        -> PÊNALTIS
+
+Se algum arquivo faltar, o botão usa a imagem antiga da internet (quando houver).
+
+FOTOS JÁ COLOCADAS (Unsplash, licença gratuita de uso):
+  As fotos de exemplo foram baixadas do Unsplash, o mesmo site que o jogo já usava.
+  Você pode trocar qualquer uma por outra com o mesmo nome.
