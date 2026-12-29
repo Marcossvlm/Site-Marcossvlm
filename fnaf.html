@@ -74,7 +74,7 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:Ari
 .sistema.quebrado{border-color:#ff5050;background:#2a0505}
 .sistema.quebrado .estado{color:#ff5050}
 .dica{color:#aaa;font-size:.9rem}
-#tela{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}
+#tela{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px;overflow-y:auto}
 #tela.oculta{display:none}
 #tela h1{font-size:clamp(2rem,6vw,3.6rem);color:#ffd24a}
 #tela p{max-width:640px;color:#ccc;line-height:1.5}
@@ -84,14 +84,16 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:Ari
 #telaIntro li{margin-bottom:4px}
 #telaIntro.oculta{display:none}
 #tela button{padding:12px 34px;font-size:1.2rem;font-weight:bold;border:none;background:#fff;color:#000;cursor:pointer}
-#susto{position:fixed;inset:0;z-index:180;background:#000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:20px}
+#susto{position:fixed;inset:0;z-index:180;background:#000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:20px;padding:16px;overflow-y:auto}
 #susto.on{display:flex}
-#susto img{max-width:90%;max-height:70%;object-fit:contain}
-#susto .reserva-susto{font-size:clamp(3rem,10vw,7rem);color:#e02020;font-weight:bold}
+#susto img{max-width:90%;max-height:55vh;object-fit:contain}
+#susto .reserva-susto{font-size:clamp(2rem,8vw,6rem);color:#e02020;font-weight:bold;text-align:center}
 .rodape{position:fixed;bottom:4px;left:0;right:0;text-align:center;font-size:.75rem;color:#777;z-index:4;pointer-events:none}
 .btn-lanterna{display:none;position:fixed;left:10px;bottom:70px;z-index:200;width:132px;height:64px;background:#fff;color:#000;border:3px solid #000;font-weight:bold;font-size:1rem;touch-action:none;user-select:none;-webkit-user-select:none}
 .btn-lanterna.on{background:#ffd54a}
 @media (pointer:coarse){.btn-lanterna{display:block}}
+.btn-tela-cheia{display:none;position:fixed;right:10px;bottom:70px;z-index:200;padding:12px 14px;background:#fff;color:#000;border:3px solid #000;font-weight:bold;font-size:.95rem;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+@media (pointer:coarse){.btn-tela-cheia{display:block}}
 </style>
 </head>
 <body>
@@ -110,6 +112,7 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:Ari
 </section>
 
 <button class="btn-lanterna" id="btnLanterna" aria-label="Lanterna">LANTERNA<br>(segure)</button>
+<button class="btn-tela-cheia" id="btnTelaCheia" aria-label="Tela cheia">⛶ TELA CHEIA</button>
 
 <!-- CIMA (JANELA) -->
 <section id="cima" class="cena fundo">
@@ -685,6 +688,20 @@ function soltarLuz(){
   if (E.ataques.PORTA && E.ataques.PORTA.bicho.tipo === "hold") E.ataques.PORTA.segurado = 0;
   desenhar();
 }
+// Tela cheia (celular/tablet). No iPhone o Safari não permite tela cheia nesta página:
+// nesse caso mostra a dica de adicionar à tela de início.
+const btnTelaCheia = document.getElementById("btnTelaCheia");
+btnTelaCheia.addEventListener("click", () => {
+  const el = document.documentElement;
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    return;
+  }
+  const pedir = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!pedir) { aviso("No iPhone: Compartilhar > Adicionar à Tela de Início"); return; }
+  const r = pedir.call(el);
+  if (r && r.catch) r.catch(() => aviso("Tela cheia não disponível neste navegador"));
+});
 const btnLanterna = document.getElementById("btnLanterna");
 btnLanterna.addEventListener("pointerdown", e => {
   e.preventDefault();

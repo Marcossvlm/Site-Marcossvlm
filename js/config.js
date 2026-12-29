@@ -77,7 +77,7 @@ window.CONFIG = {
       2025: { nome: "Marcoss0502", arroba: "@marcoss0502", inscritos: 174 },
       /* 2026 é o ano atual: inscritos null = número ao vivo do YouTube.
          Quando o ano acabar, troque null por 277. */
-      2026: { nome: "vlm", arroba: "@Marcossvlm", inscritos: null }
+      2026: { nome: "Marcosvlm", arroba: "@Marcossvlm", inscritos: null }
     }
   },
 
