@@ -45,6 +45,7 @@ iniciarInscritos($("inscritos"));
   try {
     const canal = await ytCanal();
     const v = (await ytVideos(canal.uploads))[0];
+    if (!v){ $("ultimoTitulo").textContent = "Nenhum vídeo ainda"; return; }   // canal sem vídeos
     iniciarSemPostar($("semPostar"), v.data, $("humor"));   // o bonequinho troca conforme os dias
     $("ultimo").href = "https://www.youtube.com/watch?v=" + v.id;
     $("ultimoTitulo").textContent = v.titulo;

@@ -33,7 +33,9 @@ async function ytCanal(){
 // TODOS os vídeos do canal (pagina de 50 em 50 até o fim). Cache de 10 minutos.
 // Sempre guarda a lista inteira, para qualquer página ler o mesmo cache.
 async function ytVideos(uploads){
-  const chave = "ytVideos", guardado = JSON.parse(localStorage.getItem(chave) || "null");
+  const chave = "ytVideos";
+  let guardado = null;
+  try { guardado = JSON.parse(localStorage.getItem(chave) || "null"); } catch (e) { guardado = null; }   // cache corrompido = vazio
   if (guardado && Date.now() - guardado.t < 600000) return guardado.v;
   let lista = [], pagina = "";
   do {
@@ -47,7 +49,7 @@ async function ytVideos(uploads){
     pagina = d.nextPageToken || "";
   } while (pagina);
   lista.sort((a, b) => new Date(b.data) - new Date(a.data));
-  localStorage.setItem(chave, JSON.stringify({ t: Date.now(), v: lista }));
+  try { localStorage.setItem(chave, JSON.stringify({ t: Date.now(), v: lista })); } catch (e) { /* cota cheia: a lista continua valendo na memória */ }
   return lista;
 }
 
@@ -66,7 +68,7 @@ function animarNumero(el, para){
 async function iniciarInscritos(el){
   async function atualizar(){
     try { animarNumero(el, (await ytCanal()).inscritos); }
-    catch (e) { el.textContent = "—"; console.warn(e); }
+    catch (e) { if (el.dataset.v === undefined) el.textContent = "—"; console.warn(e); }   // mantém o último número mostrado
   }
   atualizar(); setInterval(atualizar, C.youtube.atualizarInscritosACada * 1000);
 }
@@ -118,6 +120,7 @@ function montarVideos({ videos, lista, ano, busca, total, anoFixo }){
 // Cada barra = quantos dias se passaram desde o vídeo anterior, até o vídeo daquele período.
 // Amarela = a maior pausa. Laranja = dias desde o último vídeo (quando o período chega até hoje).
 function graficoSemPostar(videos, el, ano){
+  if (!videos || !videos.length){ el.textContent = "Ainda não há vídeos para mostrar."; return; }
   const ordem = [...videos].sort((a, b) => new Date(a.data) - new Date(b.data));
   const agora = new Date(), anoAtual = agora.getFullYear();
   const total = ano == null;
@@ -184,8 +187,11 @@ function cartaoVideo(v){
   const a = document.createElement("a");
   a.className = "card video revelar"; a.target = "_blank"; a.rel = "noopener";
   a.href = "https://www.youtube.com/watch?v=" + v.id;
+  const thumb = document.createElement("div"); thumb.className = "thumb";
+  const img = document.createElement("img");
+  img.loading = "lazy"; img.src = v.img; img.alt = "";
+  thumb.append(img);
   const t = document.createElement("h3"); t.textContent = v.titulo;   // textContent = seguro contra código malicioso
-  a.innerHTML = `<div class="thumb"><img loading="lazy" src="${v.img}" alt=""></div>`;
-  a.append(t); a.insertAdjacentHTML("beforeend", `<small>${data}</small>`);
+  a.append(thumb, t); a.insertAdjacentHTML("beforeend", `<small>${data}</small>`);   // data = texto formatado pelo toLocaleDateString, não vem do YouTube
   return a;
 }

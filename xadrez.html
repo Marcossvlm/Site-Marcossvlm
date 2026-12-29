@@ -7,15 +7,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap">
 <link rel="stylesheet" href="css/style.css">
+<style>
+/* Ajustes só desta página: toque rápido no tabuleiro (sem zoom de duplo toque) e espaço para o bonequinho do canto */
+.tabuleiro .casa{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#jogo{padding-bottom:70px}
+</style>
 </head>
 <body>
 <main>
 
 <h1 class="titulo" style="text-align:center">Xadrez</h1>
 <div id="menu" class="centro" style="min-height:50vh">
-  <img class="flutua" id="botFoto" alt="Marcos Ficher" style="height:200px;max-width:100%;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(0,0,0,.5))">
-  <p class="sub">Seu adversário no computador: <b id="botNome">Marcos Ficher</b></p>
-  <button class="btn" id="bSolo">🤖 Jogar contra o Marcos Ficher</button>
+  <img class="flutua" id="botFoto" alt="" style="height:200px;max-width:100%;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(0,0,0,.5))">
+  <p class="sub">Seu adversário no computador: <b id="botNome"></b></p>
+  <button class="btn" id="bSolo">🤖 Jogar contra o adversário</button>
   <select id="nivel" style="width:auto"><option value="1">Fácil</option><option value="2" selected>Médio</option><option value="3">Difícil</option></select>
   <select id="cor" style="width:auto"><option value="w" selected>Jogar de brancas</option><option value="b">Jogar de pretas</option></select>
   <hr style="width:200px;opacity:.2">

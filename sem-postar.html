@@ -33,6 +33,7 @@
   try {
     const canal = await ytCanal();
     const videos = await ytVideos(canal.uploads);
+    if (!videos.length){ $("grafico").textContent = "Ainda não há vídeos para mostrar."; return; }   // canal sem vídeos
     const anos = [...new Set(videos.map(v => new Date(v.data).getFullYear()))].sort((a, b) => b - a);
     $("periodo").insertAdjacentHTML("beforeend", anos.map(a => `<option value="${a}">${a}</option>`).join(""));
     const ultimo = new Date(videos.reduce((a, v) => v.data > a ? v.data : a, videos[0].data));

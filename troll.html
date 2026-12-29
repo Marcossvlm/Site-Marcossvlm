@@ -63,6 +63,13 @@ document.querySelectorAll("#touchTroll button").forEach(b => {
   b.addEventListener("pointerdown", e => { e.preventDefault(); teclas[k] = true; b.classList.add("on"); });
   ["pointerup", "pointercancel", "pointerleave"].forEach(ev => b.addEventListener(ev, () => { teclas[k] = false; b.classList.remove("on"); }));
 });
+// Ao trocar de aba ou perder o foco, o "keyup" pode não chegar: solta tudo para o personagem não sair andando sozinho
+function soltarTudo(){
+  for (const k in teclas) teclas[k] = false;
+  document.querySelectorAll("#touchTroll button.on").forEach(b => b.classList.remove("on"));
+}
+addEventListener("blur", soltarTudo);
+document.addEventListener("visibilitychange", () => { if (document.hidden) soltarTudo(); });
 const algum = (...c) => c.some(k => teclas[k]);
 const colide = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
@@ -242,7 +249,7 @@ function gerarFases(qtd){
 }
 const FASES = FASES_BASE.concat(gerarFases(100));
 
-let fase = 0, mortes = 0, p, msg = "", msgAte = 0, pausa = false;
+let fase = 0, mortes = 0, p, msg = "", msgAte = 0, pausa = false, timerFase = null;
 
 function iniciar(n){
   fase = n;
@@ -261,11 +268,12 @@ function morrer(causa){
   dizer(MSG[causa]);             // a mensagem da morte aparece por cima
 }
 function venceu(){
+  if (pausa) return;                                    // já venceu: não conta duas vezes
   pausa = true;
   if (fase === FASES.length - 1){ dizer("Você zerou... ou não? 😈 Clique em Recomeçar.", 999999); return; }
   dizer(`Fase ${fase + 1} zerada... mas a próxima é pior 😈`, 1800);
-  setTimeout(() => {
-    pausa = false; iniciar(fase + 1);
+  timerFase = setTimeout(() => {
+    timerFase = null; pausa = false; iniciar(fase + 1);
     dizer(`Fase ${fase + 1}: ${FASES[fase].titulo}`, 2600);
   }, 1800);
 }
@@ -284,7 +292,7 @@ function atualizar(){
   p.vy = Math.min(p.vy + .55, 14); p.y += p.vy; p.chao = false;
   sol.forEach(s => {
     if (!colide(p, s)) return;
-    if (p.vy > 0){ p.y = s.y - p.h; p.chao = true; p.em = s; } else p.y = s.y + s.h;
+    if (p.vy > 0){ p.y = s.y - p.h; p.chao = true; p.em = s; if (!s.falso) p.caiuFalso = false; } else p.y = s.y + s.h;
     p.vy = 0;
     if (s.oculto && !s.revelado){ s.revelado = true; dizer("Chão invisível! 👻"); }
   });
@@ -331,9 +339,20 @@ function desenhar(){
   }
 }
 
-function frame(){ if (!pausa) atualizar(); desenhar(); requestAnimationFrame(frame); }
+// Passo fixo de 60 por segundo: a velocidade não depende da taxa de quadros do monitor (120 Hz não acelera o jogo).
+// Ao voltar de outra aba, o tempo acumulado é limitado a 100 ms, então o personagem não avança de uma vez.
+const PASSO = 1000 / 60;
+let ultimo = performance.now(), sobra = 0;
+function frame(agora){
+  sobra += Math.max(0, Math.min(agora - ultimo, 100)); ultimo = agora;
+  while (sobra >= PASSO){ if (!pausa) atualizar(); sobra -= PASSO; }
+  desenhar(); requestAnimationFrame(frame);
+}
 
-$("reiniciar").onclick = () => { mortes = 0; pausa = false; iniciar(0); dizer(`Fase 1: ${FASES[0].titulo}`, 2600); };
+$("reiniciar").onclick = () => {
+  clearTimeout(timerFase); timerFase = null;            // cancela a passagem de fase que estava agendada
+  soltarTudo(); mortes = 0; pausa = false; iniciar(0); dizer(`Fase 1: ${FASES[0].titulo}`, 2600);
+};
 iniciar(0);
 dizer(`Fase 1: ${FASES[0].titulo}`, 2600);
 requestAnimationFrame(frame);

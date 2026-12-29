@@ -13021,7 +13021,7 @@ function rmPause(){if(!rm.active)return;rm.paused=!rm.paused;q('rmMode').textCon
 window.rmPause=rmPause;
 function rmBack(){rm.active=false;rm.paused=true;q('rematchScreen').classList.add('hidden');q('rmTouch').classList.add('hidden');cancelAnimationFrame(rm.raf);if(typeof backMenu==='function')try{backMenu()}catch(e){if(typeof stopAll==='function')stopAll();q('menu').classList.remove('hidden')}}
 window.rmBack=rmBack;
-function rmResize(){var c=q('rmCanvas');rm.W=c.width=Math.max(1,innerWidth*devicePixelRatio);rm.H=c.height=Math.max(1,innerHeight*devicePixelRatio);c.style.width='100%';c.style.height='100%';rm.ctx=c.getContext('2d');}
+function rmResize(){var c=q('rmCanvas');if(!c)return;rm.W=c.width=Math.max(1,innerWidth*devicePixelRatio);rm.H=c.height=Math.max(1,innerHeight*devicePixelRatio);c.style.width='100%';c.style.height='100%';rm.ctx=c.getContext('2d');}
 window.addEventListener('resize',rmResize);
 function mkPlayer(team,x,z,human,id){return {team:team,x:x,y:.65,z:z,vx:0,vz:0,human:human,id:id,st:100,face:team?Math.PI:0,role:id===0?'CAPTAIN':'RUNNER'}}
 function rmReset(){rm.players=[mkPlayer(0,-4,0,true,0),mkPlayer(0,-6,3,rm.mode==='coop',1),mkPlayer(1,4,0,false,2),mkPlayer(1,6,-3,false,3)];if(rm.mode==='p1p2')rm.players[1].human=true;rm.ball={x:0,y:.55,z:0,vx:0,vy:0,vz:0};rmUpdateScore()}

@@ -84,12 +84,12 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:Ari
 #telaIntro li{margin-bottom:4px}
 #telaIntro.oculta{display:none}
 #tela button{padding:12px 34px;font-size:1.2rem;font-weight:bold;border:none;background:#fff;color:#000;cursor:pointer}
-#susto{position:fixed;inset:0;z-index:180;background:#000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:20px;padding:16px;overflow-y:auto}
+#susto{position:fixed;inset:0;z-index:210;background:#000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:20px;padding:16px;overflow-y:auto}
 #susto.on{display:flex}
 #susto img{max-width:90%;max-height:55vh;object-fit:contain}
 #susto .reserva-susto{font-size:clamp(2rem,8vw,6rem);color:#e02020;font-weight:bold;text-align:center}
 .rodape{position:fixed;bottom:4px;left:0;right:0;text-align:center;font-size:.75rem;color:#777;z-index:4;pointer-events:none}
-.btn-lanterna{display:none;position:fixed;left:10px;bottom:70px;z-index:200;width:132px;height:64px;background:#fff;color:#000;border:3px solid #000;font-weight:bold;font-size:1rem;touch-action:none;user-select:none;-webkit-user-select:none}
+.btn-lanterna{display:none;position:fixed;left:10px;bottom:70px;z-index:200;width:132px;height:64px;background:#fff;color:#000;border:3px solid #000;font-weight:bold;font-size:1rem;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .btn-lanterna.on{background:#ffd54a}
 @media (pointer:coarse){.btn-lanterna{display:block}}
 .btn-tela-cheia{display:none;position:fixed;right:10px;bottom:70px;z-index:200;padding:12px 14px;background:#fff;color:#000;border:3px solid #000;font-weight:bold;font-size:.95rem;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -287,11 +287,35 @@ const TEMPO_ATAQUE = { JANELA: 7, PORTA: 7 }; // segundos: se o bicho ficar na j
 
 /* ===================== ESTADO ===================== */
 let E;               // estado da partida
-let rodando = false, ultimo = 0, bloqueio = false, segurando = false, tudoPronto = false;
+let rodando = false, ultimo = 0, bloqueio = false, segurando = false;
+let segTecla = false, segBotao = false;   // de onde vem a luz segurada (Control ou botão LANTERNA)
+let animTimer = null;                     // timer da animação de transição (para cancelar ao reiniciar)
 const sons = {
   lanterna: new Audio(F.midia + "lanterna.mp3"), abrir: new Audio(F.midia + "camera.mp3"),
   fechar: new Audio(F.midia + "camerafechando.mp3"), cam: new Audio(F.midia + "cam.mp3")
 };
+// Toca do início (um clique = um som). Ignora erro de autoplay.
+function tocar(som){
+  try { som.currentTime = 0; } catch (_) {}
+  som.play().catch(() => {});
+}
+function pararSons(){
+  Object.values(sons).forEach(s => { s.pause(); try { s.currentTime = 0; } catch (_) {} });
+}
+// Navegadores móveis só liberam o áudio depois de um toque/tecla. Na primeira interação, "destrava" cada som.
+let audioLiberado = false;
+function liberarAudio(){
+  if (audioLiberado) return;
+  const promessas = Object.values(sons).map(s => {
+    s.muted = true;
+    const p = s.play();
+    return (p && p.then ? p : Promise.resolve()).then(() => { s.pause(); try { s.currentTime = 0; } catch (_) {} s.muted = false; });
+  });
+  Promise.all(promessas).then(() => { audioLiberado = true; }).catch(() => {
+    Object.values(sons).forEach(s => s.muted = false);
+  });
+}
+["pointerdown", "keydown", "touchend"].forEach(ev => document.addEventListener(ev, liberarAudio, { capture: true, passive: true }));
 
 function novoEstado(){
   return {
@@ -386,8 +410,9 @@ function atualizar(dt){
 
   // BATERIA
   if (E.view === "office"){
-    if (luzAcesa()) E.bateria -= F.gasto.luzEscritorio * dt * gastoExtra;
-    else E.bateria += F.gasto.recarga * dt;      // escuro: recarrega
+    // Escuro de propósito (segurando Control): recarrega. Com bateria zerada e sem segurar, não recarrega sozinha.
+    if (segurando) E.bateria += F.gasto.recarga * dt;
+    else if (E.bateria > 0) E.bateria -= F.gasto.luzEscritorio * dt * gastoExtra;
   } else if ((E.view === "cima" || E.view === "direita") && luzAcesa()){
     E.bateria -= F.gasto.luzDeLado * dt * gastoExtra;
   } else if (E.view === "cameras"){
@@ -403,33 +428,36 @@ function atualizar(dt){
     if (E.caixaVazia >= F.caixaSemCorda) { morrer("bolinha"); return; }
   } else E.caixaVazia = 0;
 
-  // ATAQUE COM LUZ SEGURADA (porta hold): precisa segurar a luz por 5 segundos
+  // ATAQUE COM LUZ SEGURADA (porta hold): precisa segurar a luz por 2,5 segundos
   const aPorta = E.ataques.PORTA;
   if (aPorta && aPorta.bicho.tipo === "hold"){
     if (E.view === "direita" && luzAcesa()) aPorta.segurado += dt;
     else aPorta.segurado = 0;
     if (aPorta.segurado >= F.seguraSegundos){ terminarAtaque("PORTA", true); }
   }
-  // Contagem de cada ataque
-  ["JANELA", "PORTA"].forEach(p => {
+  // Contagem de cada ataque. Ao morrer, para na hora (senão outro ataque mataria de novo).
+  for (const p of ["JANELA", "PORTA"]){
     const a = E.ataques[p];
-    if (!a) return;
+    if (!a) continue;
     a.tempo -= dt;
-    if (a.tempo <= 0) terminarAtaque(p, false);   // 7 s ignorado = susto
-  });
+    if (a.tempo <= 0){ terminarAtaque(p, false); if (E.view === "fim") return; }   // 7 s ignorado = susto
+  }
 
   atualizarBichos(dt);
   desenhar();
 }
 
 function vencer(){
+  if (E.view === "fim") return;
   E.view = "fim";
+  soltarTudo(); pararSons();
   mostrarTela("6 AM 🎉", "Você sobreviveu à noite! Quer jogar de novo?", "JOGAR DE NOVO", () => recomecar());
 }
 
 function morrer(quem){
   if (E.view === "fim") return;
   E.view = "fim";
+  soltarTudo(); pararSons();
   const msg = quem === "bolinha" ? "A bolinha te pegou!" : `${quem.toUpperCase()} te pegou!`;
   document.getElementById("sustoTxt").textContent = msg;
   const img = document.getElementById("sustoImg");
@@ -439,20 +467,28 @@ function morrer(quem){
   document.getElementById("susto").classList.add("on");
 }
 
-function recomecar(){
+// Zera tudo da partida anterior: animações, sons, luz segurada, telas de susto e fim.
+function iniciarPartida(){
+  clearTimeout(animTimer); animTimer = null;
+  document.getElementById("anim").classList.remove("on");
+  ["gif-abrir", "gif-fechar", "gif-cima", "gif-cimadesce"].forEach(g => document.getElementById(g).classList.remove("on"));
   document.getElementById("susto").classList.remove("on");
   document.getElementById("tela").classList.add("oculta");
+  pararSons();
+  segTecla = false; segBotao = false; segurando = false; bloqueio = false;
+  btnLanterna.classList.remove("on");
   E = novoEstado();
-  segurando = false; bloqueio = false;
   mostrarCena("office");
+}
+
+function recomecar(){
+  iniciarPartida();
   desenhar();
 }
 
 function comecar(){
-  document.getElementById("tela").classList.add("oculta");
-  E = novoEstado();
+  iniciarPartida();
   if (!rodando){ rodando = true; ultimo = performance.now(); requestAnimationFrame(passo); }
-  mostrarCena("office");
   aviso("Segure Control para apagar a luz do escritório");
   desenhar();
 }
@@ -589,33 +625,37 @@ function desenharMapa(){
 /* ===================== AÇÕES ===================== */
 function animar(id, depois){
   bloqueio = true;
+  const jogo = E;   // se a partida mudar antes do fim da animação, o callback não roda
   const anim = document.getElementById("anim");
   ["gif-abrir", "gif-fechar", "gif-cima", "gif-cimadesce"].forEach(g => document.getElementById(g).classList.remove("on"));
   const g = document.getElementById(id);
   g.src = g.src.split("?")[0] + "?t=" + Date.now();
   g.classList.add("on");
   anim.classList.add("on");
-  setTimeout(() => {
+  clearTimeout(animTimer);
+  animTimer = setTimeout(() => {
+    animTimer = null;
     anim.classList.remove("on");
     g.classList.remove("on");
     bloqueio = false;
-    depois();
+    if (E === jogo && E.view !== "fim") depois();
   }, 850);
 }
 
 function abrirCameras(){
   if (!E || E.view !== "office" || bloqueio || segurando) return;
-  sons.abrir.play().catch(() => {});
+  tocar(sons.abrir);
   animar("gif-abrir", () => { mostrarCena("cameras"); });
 }
 function fecharCameras(){
   if (!E || E.view !== "cameras" || bloqueio) return;
-  sons.fechar.play().catch(() => {});
+  tocar(sons.fechar);
   animar("gif-fechar", () => { mostrarCena("office"); });
 }
 function trocarCamera(sala){
+  if (!E || E.view !== "cameras") return;
   E.camera = sala;
-  sons.cam.play().catch(() => {});
+  tocar(sons.cam);
   desenhar();
 }
 function olharCima(){
@@ -660,20 +700,39 @@ function darCorda(){
   desenhar();
 }
 
-/* ===================== TECLADO ===================== */
+/* ===================== LANTERNA (Control e botão de toque) =====================
+   A luz fica acesa enquanto QUALQUER uma das duas fontes estiver segurando.
+   Cada fonte tem seu próprio estado, então soltar o dedo não apaga a luz se o Control ainda está apertado (e vice-versa). */
 document.addEventListener("keydown", e => {
-  if (e.key !== "Control" || !E || E.view === "fim") return;
-  if (e.repeat) return;
-  apertarLuz();
+  if (e.key !== "Control" || e.repeat) return;
+  setLanterna("tecla", true);
 });
 document.addEventListener("keyup", e => {
-  if (e.key !== "Control" || !E) return;
-  soltarLuz();
+  if (e.key !== "Control") return;
+  setLanterna("tecla", false);
 });
-// Lanterna: segurar acende (ou apaga no escritório), soltar desliga. Usada pela tecla Control e pelo botão de toque.
+// Chamado quando a luz passa de apagada para segurada, ou de segurada para solta.
+function setLanterna(origem, ligada){
+  const antes = segTecla || segBotao;
+  if (ligada && (!E || E.view === "fim")) return;   // não acende fora da partida
+  if (origem === "tecla") segTecla = ligada; else segBotao = ligada;
+  btnLanterna.classList.toggle("on", segBotao);
+  segurando = segTecla || segBotao;
+  if (!antes && segurando) apertarLuz();
+  else if (antes && !segurando) soltarLuz();
+  else if (E) desenhar();
+}
+// Solta tudo (perda de foco, aba escondida, fim de partida). Nunca deixa a luz presa.
+function soltarTudo(){
+  setLanterna("tecla", false);
+  setLanterna("botao", false);
+  segTecla = false; segBotao = false; segurando = false;
+  btnLanterna.classList.remove("on");
+}
+// Lanterna: segurar acende (ou apaga no escritório), soltar desliga.
 function apertarLuz(){
-  segurando = true;
-  if (E.view === "office") sons.lanterna.play().catch(() => {});
+  if (!E || E.view === "fim") return;
+  if (E.view === "office") tocar(sons.lanterna);
   // Toques rápidos contam nos ataques da janela e da porta quando você está olhando para eles
   if (E.view === "cima" && E.ataques.JANELA && E.ataques.JANELA.bicho.tipo === "flick"){
     contarToque("JANELA");
@@ -684,9 +743,12 @@ function apertarLuz(){
   desenhar();
 }
 function soltarLuz(){
-  segurando = false;
-  if (E.ataques.PORTA && E.ataques.PORTA.bicho.tipo === "hold") E.ataques.PORTA.segurado = 0;
-  desenhar();
+  pararSom(sons.lanterna);
+  if (E && E.ataques.PORTA && E.ataques.PORTA.bicho.tipo === "hold") E.ataques.PORTA.segurado = 0;
+  if (E) desenhar();
+}
+function pararSom(som){
+  som.pause(); try { som.currentTime = 0; } catch (_) {}
 }
 // Tela cheia (celular/tablet). No iPhone o Safari não permite tela cheia nesta página:
 // nesse caso mostra a dica de adicionar à tela de início.
@@ -703,17 +765,18 @@ btnTelaCheia.addEventListener("click", () => {
   if (r && r.catch) r.catch(() => aviso("Tela cheia não disponível neste navegador"));
 });
 const btnLanterna = document.getElementById("btnLanterna");
+// Só pointer* (sem "click", para não disparar duas vezes). Captura o dedo: soltar fora do botão ainda solta a luz.
 btnLanterna.addEventListener("pointerdown", e => {
   e.preventDefault();
-  if (!E || E.view === "fim") return;
-  btnLanterna.classList.add("on");
-  apertarLuz();
+  try { btnLanterna.setPointerCapture(e.pointerId); } catch (_) {}
+  setLanterna("botao", true);
 });
-["pointerup", "pointercancel", "pointerleave"].forEach(ev => btnLanterna.addEventListener(ev, () => {
-  if (!btnLanterna.classList.contains("on")) return;
-  btnLanterna.classList.remove("on");
-  if (E) soltarLuz();
-}));
+["pointerup", "pointercancel", "lostpointercapture"].forEach(ev =>
+  btnLanterna.addEventListener(ev, () => setLanterna("botao", false)));
+// Rede de segurança: qualquer soltar de dedo/mouse na página solta o botão
+addEventListener("pointerup", () => { if (segBotao) setLanterna("botao", false); });
+addEventListener("pointercancel", () => { if (segBotao) setLanterna("botao", false); });
+btnLanterna.addEventListener("contextmenu", e => e.preventDefault());
 function contarToque(ponto){
   const a = E.ataques[ponto];
   if (!a) return;
@@ -721,8 +784,9 @@ function contarToque(ponto){
   if (a.toques >= F.toquesFlick) terminarAtaque(ponto, true);
 }
 
-/* Clique no monitor / caixa já tratados nos botões. Ao sair da janela, solta Control. */
-addEventListener("blur", () => { segurando = false; });
+/* Ao sair da janela ou esconder a aba, solta a luz (senão ela fica presa ligada). */
+addEventListener("blur", soltarTudo);
+document.addEventListener("visibilitychange", () => { if (document.hidden) soltarTudo(); });
 </script>
 </body>
 </html>

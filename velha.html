@@ -10,8 +10,11 @@
 <style>
   .velha{display:grid;grid-template-columns:repeat(3,96px);gap:8px;justify-content:center;margin:18px auto}
   .velha button{height:96px;font:inherit;font-size:3rem;border:0;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;transition:background .2s,transform .2s}
-  .velha button:hover:not(:disabled){background:rgba(255,255,255,.25);transform:scale(1.05)}
+  @media (hover:hover){.velha button:hover:not(:disabled){background:rgba(255,255,255,.25);transform:scale(1.05)}}
   .velha button:disabled{cursor:default}
+  /* celular: sem zoom no toque duplo e sem o "hover" grudado depois de tocar */
+  button,select,input{touch-action:manipulation}
+  .velha button{-webkit-tap-highlight-color:transparent}
   .velha .x{color:var(--destaque)} .velha .o{color:var(--azul-claro)}
 </style>
 </head>
@@ -60,6 +63,13 @@ const falas = {
   perdi: criarFala($("fala"), VB.nome, caminhoPersonagem(VB.personagem), VB.perdi),
   empate: criarFala($("fala"), VB.nome, caminhoPersonagem(VB.personagem), VB.empate)
 };
+// Se você é O, o Marcossvlm é X: a fala de início que diz "Você é o X" não serve. Usa só a outra.
+const falaInicio = () => (minha === "O" ? falaInicioO : falas.inicio)();
+const falaInicioO = criarFala($("fala"), VB.nome, caminhoPersonagem(VB.personagem), VB.inicio.filter(f => !f.includes("X")));
+
+// Jogada do Marcossvlm com um único temporizador (reiniciar cancela o que estiver pendente)
+let timerBot = 0;
+const agendarBot = () => { clearTimeout(timerBot); timerBot = setTimeout(jogadaDoBot, 600); };
 
 function mostrarJogo(online){
   $("entrada").style.display = "none"; $("jogo").style.display = "block";
@@ -73,8 +83,8 @@ function comecarBot(){
   contraBot = true; local = false; conectado = false; p2p = null;
   minha = $("simbolo").value === "O" ? "O" : "X"; simboloBot = minha === "X" ? "O" : "X";
   dados = novoTabuleiro();
-  mostrarJogo(false); falas.inicio(); desenhar();
-  if (minha === "O") setTimeout(jogadaDoBot, 600);   // se você é a bola, o Marcossvlm (X) começa
+  mostrarJogo(false); falaInicio(); desenhar();
+  if (minha === "O") agendarBot();   // se você é a bola, o Marcossvlm (X) começa
 }
 
 // escolhe a casa do Marcossvlm: ganha se puder, bloqueia se precisar, senão joga no centro ou num canto
@@ -90,7 +100,7 @@ function escolherBot(c){
 }
 
 function jogadaDoBot(){
-  if (!contraBot || dados.fim || dados.vez !== simboloBot) return;
+  if (!contraBot || !dados || dados.fim || dados.vez !== simboloBot) return;
   marcar(escolherBot(dados.c), simboloBot);
   desenhar();
   if (dados.fim === simboloBot) falas.ganhei();
@@ -98,9 +108,12 @@ function jogadaDoBot(){
   else falas.jogada();
 }
 
+let entrando = false;   // evita dois cliques criarem duas conexões para a mesma sala
 async function entrar(){
   const cod = $("sala").value.trim().replace(/[.#$\[\]\/]/g, "").slice(0, 20);
   if (!cod) return $("sala").focus();
+  if (entrando) return;
+  entrando = true;
   sala = cod; local = false; contraBot = false; conectado = false;
   p2p = await abrirSalaOnline("marcossvlm-velha-", cod, {
     aoAguardar: () => { minha = "X"; dados = novoTabuleiro(); mostrarJogo(true); desenhar(); },
@@ -116,9 +129,9 @@ async function entrar(){
       desenhar();
     },
     aoSair: () => { conectado = false; chat && chat.aviso("Adversário saiu da sala."); desenhar(); },
-    aoErro: tipo => mostrarErro(document.querySelector("main"),
+    aoErro: tipo => { entrando = false; mostrarErro(document.querySelector("main"),
       tipo === "peer-unavailable" ? "Não existe sala com esse código. Peça para seu amigo criar a sala primeiro."
-      : "Não consegui conectar ao jogo online. Confira a internet e tente de novo.")
+      : "Não consegui conectar ao jogo online. Confira a internet e tente de novo."); }
   });
 }
 
@@ -142,6 +155,7 @@ function desenhar(){
   for (let i = 0; i < 9; i++){
     const b = document.createElement("button");
     b.textContent = c[i] || ""; b.className = c[i] === "X" ? "x" : c[i] === "O" ? "o" : "";
+    b.setAttribute("aria-label", `casa ${i + 1}${c[i] ? ", " + c[i] : ", livre"}`);
     const bloqueado = contraBot ? dados.vez !== minha : (!local && (!conectado || minha !== dados.vez));
     b.disabled = !!ganhou || !!c[i] || bloqueado;
     b.onclick = () => jogar(i);
@@ -169,7 +183,7 @@ function jogar(i){
     desenhar();
     if (dados.fim === minha) falas.perdi();
     else if (dados.fim === "empate") falas.empate();
-    else setTimeout(jogadaDoBot, 600);
+    else agendarBot();
     return;
   }
   if (local){ if (marcar(i, dados.vez)) desenhar(); return; }
@@ -179,7 +193,7 @@ function jogar(i){
 }
 
 $("bReiniciar").onclick = () => {
-  if (contraBot){ dados = novoTabuleiro(); falas.inicio(); desenhar(); if (minha === "O") setTimeout(jogadaDoBot, 600); return; }
+  if (contraBot){ clearTimeout(timerBot); dados = novoTabuleiro(); falaInicio(); desenhar(); if (minha === "O") agendarBot(); return; }
   if (local){ dados = novoTabuleiro(); return desenhar(); }
   if (!conectado) return;
   p2p.enviar({ reiniciar: true });

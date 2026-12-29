@@ -37,7 +37,8 @@ function atacada(e, sq, por){
   }
   return false;
 }
-const noXeque = (e, cor) => atacada(e, e.b.indexOf(cor + "K"), outra(cor));
+// true quando o rei da cor "cor" ESTÁ em xeque (a casa do rei está atacada)
+const emXeque = (e, cor) => atacada(e, e.b.indexOf(cor + "K"), outra(cor));
 
 // Aplica um jogada {de, para, promo} e devolve o NOVO estado
 function jogar(e, m){
@@ -95,12 +96,15 @@ function jogadas(e){
       }
     }
   }
-  return lista.filter(m => !noXeque(jogar(e, m), cor));    // tira as que deixam o rei em xeque
+  return lista.filter(m => !emXeque(jogar(e, m), cor));    // tira as que deixam o rei em xeque
 }
 
 function resultado(e){
+  // Empate por material insuficiente: só reis, ou rei + uma peça leve (ninguém consegue dar mate)
+  const resto = e.b.filter(p => p && p[1] !== "K");
+  if (!resto.length || (resto.length === 1 && (resto[0][1] === "N" || resto[0][1] === "B"))) return { tipo: "material" };
   if (jogadas(e).length) return null;
-  return noXeque(e, e.vez) ? { tipo: "mate", vencedor: outra(e.vez) } : { tipo: "afogamento" };
+  return emXeque(e, e.vez) ? { tipo: "mate", vencedor: outra(e.vez) } : { tipo: "afogamento" };
 }
 
 /* ---------- COMPUTADOR ---------- */
@@ -120,7 +124,7 @@ function ordenar(e, ms){   // olha capturas primeiro: a busca fica bem mais ráp
 }
 function busca(e, prof, alfa, beta){
   const ms = jogadas(e);
-  if (!ms.length) return noXeque(e, e.vez) ? (e.vez === "w" ? -99999 - prof : 99999 + prof) : 0;
+  if (!ms.length) return emXeque(e, e.vez) ? (e.vez === "w" ? -99999 - prof : 99999 + prof) : 0;
   if (!prof) return avaliar(e);
   const max = e.vez === "w";
   let melhor = max ? -Infinity : Infinity;
@@ -136,7 +140,8 @@ function escolherJogada(e, nivel){
   if (nivel === 1 && Math.random() < .4) return ms[Math.floor(Math.random() * ms.length)];   // fácil erra de propósito
   const max = e.vez === "w"; let melhor = [], nota = max ? -Infinity : Infinity;
   for (const m of ordenar(e, ms)){
-    const v = busca(jogar(e, m), nivel, -Infinity, Infinity) + Math.random();
+    // poda alfa-beta também na raiz (o ruído é < 1, então a folga de 1 não muda a escolha, só fica mais rápido)
+    const v = busca(jogar(e, m), nivel, max ? nota - 1 : -Infinity, max ? Infinity : nota + 1) + Math.random();
     if (max ? v > nota : v < nota){ nota = v; melhor = m; }
   }
   return melhor;
@@ -148,7 +153,7 @@ let p2p = null, conectado = false, chat = null;   // conexão online (quem é do
 
 function desenhar(){
   const tab = $("tab"); tab.innerHTML = "";
-  const virar = minhaCor === "b", xeque = noXeque(e, e.vez) ? e.b.indexOf(e.vez + "K") : -1;
+  const virar = minhaCor === "b", xeque = emXeque(e, e.vez) ? e.b.indexOf(e.vez + "K") : -1;
   for (let i = 0; i < 64; i++){
     const s = virar ? 63 - i : i, r = s >> 3, c = s & 7;
     const d = document.createElement("div");
@@ -168,7 +173,9 @@ function desenhar(){
   }
   fim = resultado(e);
   let t;
-  if (fim) t = fim.tipo === "mate" ? `♚ Xeque-mate! ${fim.vencedor === "w" ? "Brancas" : "Pretas"} venceram 🎉` : "Empate por afogamento 🤝";
+  if (fim) t = fim.tipo === "mate" ? `♚ Xeque-mate! ${fim.vencedor === "w" ? "Brancas" : "Pretas"} venceram 🎉`
+    : fim.tipo === "material" ? "Empate: não dá mais para dar xeque-mate 🤝"
+    : "Empate por afogamento 🤝";
   else if (modo === "online" && !conectado) t = "esperando o adversário entrar…";
   else if (modo === "online" && !p2p.conectado()) t = "adversário saiu";
   else t = (e.vez === minhaCor ? "Sua vez" : modo === "solo" ? C.bot.nome + " pensando… 🤔" : "Vez do adversário…") + (xeque >= 0 ? " — XEQUE!" : "");
@@ -178,11 +185,41 @@ function desenhar(){
 function clicar(s){
   if (fim || ocupado || e.vez !== minhaCor) return;
   const p = e.b[s];
-  const m = alvos.find(x => x.para === s);
-  if (m) return mover({ de: sel, para: s, promo: m.promo ? "Q" : undefined });   // promoção automática em dama
+  const opcoes = alvos.filter(x => x.para === s);
+  if (opcoes.length){
+    if (opcoes[0].promo) return escolherPromocao(sel, s, opcoes.map(x => x.promo));   // peão chegou na última linha
+    return mover({ de: sel, para: s });
+  }
   sel = p && p[0] === minhaCor ? s : null;
   alvos = sel === null ? [] : jogadas(e).filter(x => x.de === sel);
   desenhar();
+}
+
+// Quando o peão promove, deixa a pessoa escolher a peça (dama, torre, bispo ou cavalo)
+const NOME_PECA = { Q: "Dama", R: "Torre", B: "Bispo", N: "Cavalo" };
+function escolherPromocao(de, para, opcoes){
+  const caixa = document.createElement("div");
+  caixa.style.cssText = "position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px";
+  const painel = document.createElement("div");
+  painel.className = "card";
+  painel.style.cssText = "text-align:center;max-width:420px;width:100%";
+  const titulo = document.createElement("p");
+  titulo.className = "sub"; titulo.textContent = "Promover o peão para:";
+  const linha = document.createElement("div");
+  linha.className = "linha"; linha.style.justifyContent = "center";
+  opcoes.forEach(tipo => {
+    const b = document.createElement("button");
+    b.className = "btn"; b.textContent = SIMBOLO[tipo] + "\uFE0E " + NOME_PECA[tipo];
+    b.onclick = () => { caixa.remove(); mover({ de, para, promo: tipo }); };
+    linha.appendChild(b);
+  });
+  painel.append(titulo, linha);
+  caixa.appendChild(painel);
+  caixa.onclick = ev => {                                   // clicar fora cancela a promoção
+    if (ev.target !== caixa) return;
+    caixa.remove(); sel = null; alvos = []; desenhar();
+  };
+  document.body.appendChild(caixa);
 }
 
 async function mover(m){
@@ -193,7 +230,18 @@ async function mover(m){
     aplicar(m); return;
   }
   aplicar(m);
-  if (modo === "solo" && !fim) { ocupado = true; setTimeout(() => { aplicar(escolherJogada(e, Number($("nivel").value))); ocupado = false; }, 350); }
+  if (modo === "solo" && !fim) jogarBot();
+}
+
+// O bot pensa e joga depois de um instante. O timer fica guardado para o reinício poder cancelá-lo.
+let timerBot = null;
+function jogarBot(){
+  ocupado = true;
+  timerBot = setTimeout(() => {
+    timerBot = null;
+    aplicar(escolherJogada(e, Number($("nivel").value)));
+    ocupado = false;
+  }, 350);
 }
 
 /* ---------- FALAS DO BOT (Marcos Ficher) ----------
@@ -214,9 +262,10 @@ function abrirJogo(){
 }
 
 function iniciarSolo(){
+  clearTimeout(timerBot); timerBot = null; ocupado = false;     // cancela a jogada do bot de uma partida anterior
   modo = "solo"; minhaCor = $("cor").value === "b" ? "b" : "w"; e = estadoInicial(); ultima = null; sel = null; alvos = []; abrirJogo(); falar();
   // Se você joga de pretas, as brancas (bot) começam
-  if (minhaCor === "b"){ ocupado = true; setTimeout(() => { aplicar(escolherJogada(e, Number($("nivel").value))); ocupado = false; }, 350); }
+  if (minhaCor === "b") jogarBot();
 }
 
 function comecarOnline(souDono){
@@ -229,6 +278,7 @@ function comecarOnline(souDono){
 async function iniciarOnline(){
   const codigo = $("sala").value.trim().replace(/[.#$\[\]\/]/g, "");
   if (!codigo) return $("sala").focus();
+  if (sala) return;                                   // já está criando/entrando numa sala (evita clique duplo)
   sala = codigo; conectado = false;
   p2p = await abrirSalaOnline("marcossvlm-xadrez-", codigo, {
     aoAguardar: () => { comecarOnline(true); },
@@ -236,9 +286,11 @@ async function iniciarOnline(){
     aoReceber: msg => {                                                 // chega a jogada ou uma mensagem do chat
       if (msg.chat) return chat && chat.receber(msg.chat);
       if (!msg.jogada) return;
-      const m = msg.jogada; if (m.promo === null) delete m.promo;
-      if (!jogadas(e).some(x => x.de === m.de && x.para === m.para)) return;
-      aplicar(m);
+      const m = msg.jogada;
+      // Só aceita uma jogada legal de verdade (mesma casa de origem, destino e peça de promoção)
+      const legal = jogadas(e).find(x => x.de === m.de && x.para === m.para && (x.promo || null) === (m.promo || null));
+      if (!legal) return;
+      aplicar(legal);
     },
     aoSair: () => { conectado = false; chat && chat.aviso("Adversário saiu da sala."); desenhar(); },
     aoErro: tipo => mostrarErro(document.querySelector("main"),
