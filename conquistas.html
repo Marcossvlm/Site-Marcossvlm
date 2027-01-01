@@ -20,7 +20,6 @@
 <p class="sub" style="font-size:1rem">As medalhas ficam guardadas só neste navegador.</p>
 <section class="grade" id="lista" style="margin-top:24px"></section>
 <div class="coord"><a class="btn sec" href="jogos.html">⬅ Jogos</a></div>
-<div style="max-width:260px;margin:28px auto 0"><input id="codigo" placeholder="Código secreto" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Código secreto"></div>
 </main>
 <script src="js/config.js"></script>
 <script src="js/comum.js"></script>
@@ -38,16 +37,15 @@ CONQUISTAS.forEach(c => {
 });
 animarEntrada($("lista"));
 
-// Código secreto: digitando em qualquer lugar da página, ou no campo (para celular)
+// Código secreto: é só digitar com a página aberta, sem clicar em nada
 const CODIGO = "queroperdermeusave";
 let digitado = "";
 function apagar(){ Conquistas.apagarTudo(); location.reload(); }
 addEventListener("keydown", ev => {
-  if (ev.target.id === "codigo" || ev.key.length !== 1) return;
+  if (ev.key.length !== 1) return;
   digitado = (digitado + ev.key.toLowerCase()).slice(-CODIGO.length);
   if (digitado === CODIGO) apagar();
 });
-$("codigo").addEventListener("input", ev => { if (ev.target.value.toLowerCase().replace(/\s/g, "") === CODIGO) apagar(); });
 </script>
 </body>
 </html>
