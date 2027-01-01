@@ -63,7 +63,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--azul-claro);box-shado
 .marcos{max-width:100%;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(0,0,0,.5));user-select:none}
 .marcos:hover{animation:pulinho .5s var(--suave-anim)}
 @keyframes pulinho{40%{transform:translateY(-18px) rotate(-4deg)}}
-.espiando{position:fixed;bottom:-6px;right:18px;height:150px;z-index:50;transform:translateY(70%);transition:transform .5s var(--suave-anim);cursor:pointer}
+.espiando{position:fixed;bottom:-6px;right:18px;height:150px;z-index:50;transform:translateY(62%);transition:transform .5s var(--suave-anim);cursor:pointer}
 .espiando:hover{transform:translateY(8%)}
 
 /* ===== HERO / CONTADORES ===== */
@@ -275,12 +275,12 @@ html.vermelho[data-tema="claro"] .chat-linha.eu{color:var(--azul-escuro)}
 html.vermelho #corBtn{display:block}
 html.vermelho #temaBtn{margin-left:0}
 
-/* o balão desce e sobe junto com o boneco escondido (93px = quanto ele se mexe: de 70% a 8% de 150px) */
+/* o balão desce e sobe junto com o boneco escondido (81px = quanto ele se mexe: de 62% a 8% de 150px) */
 .balao{transition:opacity .25s,transform .5s var(--suave-anim)}
-.espiando:not(:hover)~.balao.ligado{transform:translateY(93px)}
+.espiando:not(:hover)~.balao.ligado{transform:translateY(81px)}
 
 /* boneco escondido: duas imagens sobrepostas, uma some enquanto a outra aparece */
 .espiando img{display:block;height:100%;transition:opacity .45s ease}
-.espiando .parado{position:absolute;left:0;top:-18px;width:100%}   /* o desenho 1 tem mais folga em cima: sobe um pouco para aparecer */
+.espiando .parado{position:absolute;left:3.6%;top:2%;height:98%}   /* medido para a cabeça ficar no mesmo lugar nos dois desenhos */
 .espiando .com-mouse,.espiando:hover .parado{opacity:0}
 .espiando:hover .com-mouse{opacity:1}
