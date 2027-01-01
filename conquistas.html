@@ -36,6 +36,8 @@ CONQUISTAS.forEach(c => {
   $("lista").appendChild(a);
 });
 animarEntrada($("lista"));
+// voltando pelo botão "voltar", o navegador pode mostrar a página antiga: recarrega para atualizar os números
+addEventListener("pageshow", ev => { if (ev.persisted) location.reload(); });
 
 // Código secreto: é só digitar com a página aberta, sem clicar em nada
 const CODIGO = "queroperdermeusave";

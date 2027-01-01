@@ -1,5 +1,5 @@
 /* =====================================================================
-   TROLL: a física, as armadilhas e as 50 fases (10 mundos de 5).
+   TROLL: a física, as armadilhas e as 100 fases (20 mundos de 5).
    Aqui não tem desenho nem teclado, só as regras. O troll.html desenha.
 
    Peças de uma fase:
@@ -44,6 +44,9 @@ const TrollJogo = (() => {
   const varios = (...acoes) => ({ oculto: acoes.some(a => a.oculto), on: acoes.flatMap(a => a.on) });
   const invisivel = { invisivel: true };
   const pisa = "pisa";
+
+  // parede que sai da esquerda e vem atrás de você
+  const parede = v => bloco(-70, 0, 40, 360, move(em(60), 760, 0, v));
 
   const F = (titulo, pecas, ini) => ({ titulo, pecas, ini: ini || [30, 296] });
 
@@ -135,6 +138,117 @@ const TrollJogo = (() => {
         bloco(40, 190, 70, 14, surge(em(500))), espinho(300, CHAO, 28, surge(em(500)))], [120, 296]),
       F("Adeus", [chao(0, 180), chao(180, 60, some(em(146))), chao(240, 160), espinho(320, CHAO, 28, surge(em(285))),
         chao(400, 70, some(em(368))), chao(470, 170), porta(520, CHAO, move(em(488), 80, 0, 10)), espinho(560, CHAO, 24, surge(em(488)))])
+    ]]
+,
+    /* ---------- a partir da fase 51 fica muito mais difícil ---------- */
+    ["Ele aprendeu", [
+      F("Lembra do chão?", [teto(190, 200, 26, surge(em(146))), chao(0, 150), chao(150, 60, some(em(116))), chao(210, 80), chao(290, 60, some(em(256))), chao(350, 80),
+        chao(430, 60, some(em(396))), chao(490, 150), espinho(528, CHAO, 24, surge(em(482))), porta(600)]),
+      F("O buraco anda", [chao(0, 200), chao(200, 70, move(em(168), 90, 0, 3)), chao(360, 100), chao(460, 70, move(em(420), -95, 0, 3)),
+        chao(530, 110), espinho(556, CHAO, 24, surge(em(505))), porta(612)]),
+      F("Um atrás do outro", [chao(0, 640), espinho(190, CHAO, 28, surge(em(158))), espinho(278, CHAO, 28, surge(em(246))),
+        espinho(366, CHAO, 28, surge(em(334))), espinho(454, CHAO, 28, surge(em(422))), porta(590)]),
+      F("Dois trens", [teto(190, 200, 26, surge(em(146))), chao(0, 640), espinho(520, CHAO, 28, move(em(100), -620, 0, 3)), espinho(600, CHAO, 28, move(em(100), -700, 0, 5, 30)),
+        espinho(300, CHAO, 28, surge(em(252))), porta(590)]),
+      F("Corredor da vergonha", [chao(0, 190), chao(190, 70, some(em(156))), chao(260, 380), teto(330, -20, 50, move(em(296), 0, 340, 9)),
+        espinho(420, CHAO, 28, surge(em(385))), esmaga(510, -40, 40, 40, move(em(470), 0, 320, 10)), porta(590)])
+    ]],
+    ["Jardim de espinhos", [
+      F("Canteiros", [chao(0, 640), espinho(130, CHAO, 60), espinho(270, CHAO, 60), espinho(410, CHAO, 60),
+        espinho(222, CHAO, 20, surge(em(190))), porta(590)]),
+      F("De todo lado", [chao(0, 640), espinho(-40, CHAO, 28, move(em(90), 700, 0, 2.2)), espinho(640, CHAO, 28, move(em(90), -700, 0, 2.5)),
+        espinho(320, CHAO, 28, surge(em(284))), porta(590)]),
+      F("Três degraus", [chao(0, 640), espinho(150, CHAO, 340), bloco(185, 268, 45), bloco(290, 268, 45, 14, some(pisa, 12)),
+        bloco(395, 268, 50), espinho(425, 268, 20, surge(em(372))), porta(590)]),
+      F("Agora é de verdade", [teto(190, 200, 26, surge(em(146))), chao(0, 640), isca(160, CHAO, 56), espinho(290, CHAO, 56), isca(420, CHAO, 56),
+        espinho(420, CHAO, 56, surge(em(385))), porta(590)]),
+      F("Piscina de pontas", [chao(0, 640), espinho(120, CHAO, 420), bloco(150, 270, 50), bloco(250, 240, 40, 14, some(pisa, 8)),
+        bloco(345, 270, 40, 14, some(pisa, 8)), bloco(450, 245, 40, 14, move(pisa, 60, 0, 2, 10)), porta(590)])
+    ]],
+    ["Terremoto", [
+      F("Quatro bigornas", [espinho(130, CHAO, 26, surge(em(86))), chao(0, 640), ...[[145, 112], [250, 217], [355, 322], [460, 427]].map(([x, g]) => esmaga(x, -40, 40, 40, move(em(g), 0, 320, 10))), porta(590)]),
+      F("O céu caiu", [chao(0, 640), esmaga(100, -40, 430, 40, move(em(60), 0, 320, 1.7)), espinho(240), porta(590)]),
+      F("Pontas do teto", [chao(0, 170), chao(240, 110), chao(420, 220), teto(270, -20, 50, move(em(200), 0, 340, 5)),
+        teto(470, -20, 60, move(em(400), 0, 340, 10)), porta(590)]),
+      F("Sem sossego", [chao(0, 200), chao(270, 370), esmaga(250, -40, 40, 40, move(em(160), 0, 420, 8)),
+        esmaga(330, -40, 40, 40, move(em(288), 0, 320, 10)), espinho(440, CHAO, 28, surge(em(405))),
+        esmaga(520, -40, 40, 40, move(em(482), 0, 320, 10)), porta(590)]),
+      F("Desabou tudo", [chao(0, 130), chao(130, 120, some(em(170), 16)), chao(250, 80), chao(330, 120, some(em(370), 16)), chao(450, 190),
+        esmaga(270, -40, 40, 40, move(em(232), 0, 320, 8)), esmaga(500, -40, 40, 40, move(em(462), 0, 320, 10)), porta(590)])
+    ]],
+    ["Porteiro maluco", [
+      F("Três mudanças", [chao(0, 640), porta(320, CHAO, some(em(280))), porta(590, CHAO, varios(surge(em(280)), some(em(540)))),
+        porta(40, CHAO, surge(em(540))), espinho(200, CHAO, 28, surge(em(540))), espinho(390, CHAO, 28, surge(em(540)))], [110, 296]),
+      F("Só mentira", [chao(0, 640), falsa(300), falsa(590), porta(40, CHAO, surge(em(560))), espinho(180, CHAO, 28, surge(em(560))),
+        espinho(440, CHAO, 28, surge(em(560)))], [120, 296]),
+      F("Cobertura", [chao(0, 640), porta(590, CHAO, some(em(520))), porta(40, 150, surge(em(520))), espinho(110, CHAO, 340, surge(em(520))),
+        bloco(460, 262, 60, 14, surge(em(520))), bloco(330, 215, 60, 14, surge(em(520))), bloco(190, 180, 60, 14, surge(em(520))), bloco(30, 150, 80, 14, surge(em(520)))], [120, 296]),
+      F("Porta no abismo", [chao(0, 260), chao(340, 300), porta(590, CHAO, some(em(500))), porta(290, CHAO, surge(em(500))),
+        espinho(420, CHAO, 28, surge(em(500))), espinho(180, CHAO, 28, surge(em(500)))]),
+      F("Vai e volta e vai", [chao(0, 640), porta(590, CHAO, some(em(540))), porta(30, CHAO, varios(surge(em(540)), some(em(80)))),
+        porta(600, CHAO, surge(em(80))), espinho(200, CHAO, 28, surge(em(540))), espinho(380, CHAO, 28, surge(em(540))),
+        espinho(290, CHAO, 28, surge(em(80))), espinho(470, CHAO, 28, surge(em(80)))], [150, 296])
+    ]],
+    ["Trituradora", [
+      F("Sem parar", [chao(0, 640), parede(2.7), espinho(180), espinho(300), espinho(420), espinho(528, CHAO, 24, surge(em(488))), porta(600)], [60, 296]),
+      F("Buracos e pressa", [chao(0, 170), chao(240, 90), chao(400, 80), chao(550, 90), parede(2.6), porta(605)], [60, 296]),
+      F("Chuva na fuga", [chao(0, 640), parede(2.3), esmaga(220, -40, 40, 40, move(em(170), 0, 320, 10)),
+        esmaga(390, -40, 40, 40, move(em(340), 0, 320, 10)), espinho(510), porta(600)], [60, 296]),
+      F("Mola de emergência", [chao(0, 230), chao(380, 260), parede(2.4), mola(190), espinho(470, CHAO, 28, surge(em(360))), porta(600)], [60, 296]),
+      F("Ponte em fuga", [chao(0, 140), ...[165, 230, 295, 360, 425].map(x => bloco(x, CHAO, 36, 14, some(pisa, 8))), chao(488, 152),
+        parede(2.4), porta(610)], [60, 296])
+    ]],
+    ["Cego de verdade", [
+      F("Escada no escuro", [chao(0, 640), espinho(130, CHAO, 300), bloco(170, 285, 40, 14, invisivel), bloco(260, 255, 40, 14, invisivel),
+        bloco(350, 285, 40, 14, invisivel), porta(590)]),
+      F("Galo na testa", [chao(0, 640), bloco(176, 222, 22, 14, invisivel), espinho(200), bloco(376, 222, 22, 14, invisivel), espinho(400), porta(590)]),
+      F("Queijo suíço", [chao(0, 120), fantasma(120, CHAO, 70), chao(190, 50), fantasma(240, CHAO, 60), chao(300, 50), fantasma(350, CHAO, 80),
+        chao(430, 40), fantasma(470, CHAO, 60), chao(530, 110), porta(600)]),
+      F("Troca de lugar", [teto(190, 200, 26, surge(em(146))), chao(0, 640), espinho(200, CHAO, 28, some(em(160))), espinho(285, CHAO, 28, surge(em(160))),
+        espinho(430, CHAO, 28, some(em(380))), espinho(512, CHAO, 24, surge(em(380))), porta(590)]),
+      F("Fé cega", [teto(160, 200, 26, surge(em(116))), chao(0, 640), espinho(110, CHAO, 420), bloco(140, 285, 36, 14, invisivel), bloco(215, 255, 36), fantasma(290, 255, 40, 14),
+        bloco(355, 255, 36, 14, invisivel), bloco(445, 285, 36, 14, invisivel), porta(590)])
+    ]],
+    ["Espelho", [
+      F("Gira e gira", [chao(0, 170), chao(235, 90), chao(390, 90), chao(550, 90), inverte(100), inverte(268), inverte(425), porta(605)]),
+      F("Troca-troca", [chao(0, 640), inverte(120), espinho(200), inverte(272), espinho(340), inverte(412), espinho(480), porta(590)]),
+      F("Confuso e amassado", [chao(0, 640), inverte(140), esmaga(230, -40, 40, 40, move(em(188), 0, 320, 10)), inverte(320),
+        esmaga(420, -40, 40, 40, move(em(378), 0, 320, 10)), espinho(520), porta(590)]),
+      F("Fuga invertida", [chao(0, 640), parede(2.3), inverte(200), espinho(300), inverte(400), espinho(470), porta(600)], [60, 296]),
+      F("Do avesso", [chao(0, 640), inverte(300), porta(590, CHAO, some(em(500))), porta(30, CHAO, surge(em(500))),
+        espinho(160, CHAO, 28, surge(em(500))), espinho(420, CHAO, 28, surge(em(500))), inverte(230, surge(em(500)))], [60, 296])
+    ]],
+    ["Pula-pula do mal", [
+      F("Baixa a cabeça", [chao(0, 150), chao(300, 340), mola(120), teto(250, 106, 60), espinho(500), porta(590)]),
+      F("Ilhas de mola", [chao(0, 150), mola(112), chao(262, 44), mola(270), chao(450, 190), espinho(470, CHAO, 28, surge(em(380))), porta(590)]),
+      F("Proibido pular errado", [chao(0, 640), teto(140, 124, 400), mola(170), espinho(245), mola(320), espinho(395), mola(470), porta(590)]),
+      F("Lá no alto", [chao(0, 640), espinho(200), mola(390, CHAO, move(em(340), 44, 0, 4)), bloco(530, 160, 110), espinho(478, CHAO, 162), porta(600, 160)]),
+      F("Três saltos", [chao(0, 130), mola(96), chao(255, 44), mola(262), chao(420, 40), mola(425), chao(560, 80), teto(330, 50, 40), porta(608)])
+    ]],
+    ["Ruínas", [
+      F("Pedrinhas podres", [chao(0, 90), ...[130, 205, 280, 355, 430, 490].map(x => bloco(x, 300, 30, 14, some(pisa, 6))), chao(555, 85), porta(605)]),
+      F("Montanha", [teto(130, 200, 26, surge(em(86))), chao(0, 640), espinho(100, CHAO, 430), bloco(130, 272, 40, 14, some(pisa, 6)), bloco(212, 226, 40, 14, some(pisa, 6)),
+        bloco(294, 190, 40, 14, some(pisa, 6)), bloco(376, 226, 40, 14, some(pisa, 6)), bloco(458, 272, 40, 14, some(pisa, 6)), porta(590)]),
+      F("Fim do mundo", [chao(0, 100, some(em(60), 30)), chao(100, 90, some(em(130), 20)), chao(230, 90, some(em(260), 20)),
+        chao(360, 90, some(em(390), 20)), chao(490, 150), esmaga(520, -40, 40, 40, move(em(482), 0, 320, 10)), porta(598)]),
+      F("Carona", [chao(0, 120), bloco(150, 300, 50, 14, move(pisa, 90, 0, 2)), bloco(340, 300, 50, 14, move(pisa, 90, 0, 2)),
+        chao(520, 120), teto(300, 130, 30), porta(600)]),
+      F("Ruína em chamas", [chao(0, 120), ...[[150, 300], [232, 272], [314, 300], [396, 272], [474, 300]].map(([x, y]) => bloco(x, y, 40, 14, some(pisa, 5))),
+        chao(545, 95), parede(2.0), porta(610)], [60, 296])
+    ]],
+    ["O Diabo Supremo", [
+      F("Revisão", [chao(0, 160), chao(160, 60, some(em(126))), chao(220, 420), espinho(300, CHAO, 28, surge(em(266))),
+        esmaga(390, -40, 40, 40, move(em(352), 0, 320, 10)), espinho(500, CHAO, 28, surge(em(464))), porta(590)]),
+      F("Fuga do avesso", [chao(0, 170), chao(240, 110), chao(415, 225), parede(2.4), inverte(205), inverte(360), espinho(490, CHAO, 28, surge(em(450))), porta(600)], [60, 296]),
+      F("Labirinto de portas", [chao(0, 640), falsa(250), porta(590, CHAO, some(em(520))), porta(40, 180, surge(em(520))),
+        bloco(455, 262, 55, 14, surge(em(520))), bloco(320, 225, 55, 14, some(pisa, 10)), bloco(180, 210, 55, 14, surge(em(520))),
+        bloco(30, 180, 80, 14, surge(em(520))), espinho(120, CHAO, 320, surge(em(520)))], [120, 296]),
+      F("Nada é real", [teto(130, 200, 26, surge(em(86))), chao(0, 110), chao(110, 420), espinho(110, CHAO, 420), bloco(140, 282, 40, 14, invisivel), bloco(225, 252, 40, 14, some(pisa, 8)),
+        fantasma(300, 252, 36, 14), bloco(355, 252, 40, 14, invisivel), bloco(445, 282, 40, 14, some(pisa, 8)), chao(530, 110),
+        esmaga(560, -40, 30, 40, move(em(526), 0, 320, 10)), porta(605)]),
+      F("O último", [chao(0, 150), chao(150, 60, some(em(116))), chao(210, 140), esmaga(262, -40, 40, 40, move(em(222), 0, 320, 10)),
+        chao(420, 60), chao(550, 90), porta(590, CHAO, some(em(550))), porta(30, CHAO, surge(em(550))),
+        espinho(100, CHAO, 24, surge(em(550))), espinho(318, CHAO, 24, surge(em(550))), espinho(440, CHAO, 20, surge(em(550)))])
     ]]
   ];
   const FASES = MUNDOS.flatMap(([mundo, fases], m) => fases.map((f, i) => ({ ...f, mundo, codigo: `${m + 1}-${i + 1}` })));

@@ -21,7 +21,7 @@
 <main>
 
 <h1 class="titulo" style="text-align:center">Troll 😈</h1>
-<p class="sub" style="text-align:center">10 mundos de pegadinhas: o chão mente, o teto ataca e a porta foge. Use ← → e Espaço (R recomeça a fase).</p>
+<p class="sub" style="text-align:center">100 fases de pegadinhas (depois da 50 fica cruel): o chão mente, o teto ataca e a porta foge. Use ← → e Espaço (R recomeça a fase).</p>
 <div style="max-width:640px;margin:18px auto"><canvas id="c" width="640" height="360" tabindex="0" style="width:100%;height:auto;border-radius:14px;outline:none"></canvas></div>
 <div class="touch-troll" id="touchTroll">
   <button data-k="ArrowLeft">◀ ESQUERDA</button>
@@ -107,7 +107,7 @@ function mostrarRecorde(){
   $("placar").textContent = `Recorde: ${rec.fases} de ${FASES.length} fases • Mortes no total: ${rec.totalMortes}` + (rec.mortesZerado === null ? "" : ` • zerou com ${rec.mortesZerado} mortes`);
 }
 
-let fase = 0, e, msg = "", msgAte = 0, pausa = false, espera = null, mortesNoMundo = 0, mundoInteiro = false;
+let fase = 0, e, msg = "", msgAte = 0, pausa = false, espera = null, mortesNoMundo = 0, mundoInteiro = false, zerou = false;
 
 function dizer(t, ms = 2200){ msg = t; msgAte = performance.now() + ms; }
 function reiniciarFase(){ e = TrollJogo.novo(fase); }
@@ -129,7 +129,7 @@ function venceu(){
   if (fase % 5 === 4 && mundoInteiro && mortesNoMundo === 0) rec.mundosLimpos++;
   if (fase === FASES.length - 1){
     rec.mortesZerado = rec.mortesZerado === null ? rec.mortes : Math.min(rec.mortesZerado, rec.mortes);
-    salvar(); mostrarRecorde(); pausa = true;
+    salvar(); mostrarRecorde(); pausa = true; zerou = true;
     dizer("VOCÊ ZEROU! O diabo está chorando 😭", 999999); return;
   }
   salvar(); mostrarRecorde();
@@ -171,6 +171,11 @@ function desenhar(){
     g.font = "bold 22px 'Comic Neue', Arial"; g.textAlign = "center"; g.fillStyle = "#ffd24a";
     g.fillText(msg, W / 2, 80); g.textAlign = "left";
   }
+  // o prêmio de quem termina a fase 100: um rabisco discreto no chão
+  if (zerou){
+    g.save(); g.font = "bold 12px 'Comic Neue', Arial"; g.textAlign = "right"; g.fillStyle = "rgba(255,255,255,.4)";
+    g.fillText("psst… queroperdermeusave", W - 16, 150); g.restore();
+  }
 }
 
 // Passo fixo de 60 por segundo: a velocidade não depende da taxa de quadros do monitor (120 Hz não acelera o jogo).
@@ -186,7 +191,7 @@ function frame(agora){
 $("reiniciar").onclick = () => {
   if (!confirm("Voltar para a fase 1-1 e zerar as mortes desta corrida?")) return;
   clearTimeout(espera); espera = null; pausa = false;
-  soltarTudo(); rec.mortes = 0; iniciar(0); mostrarRecorde();
+  soltarTudo(); zerou = false; rec.mortes = 0; iniciar(0); mostrarRecorde();
 };
 iniciar(Math.min(Math.max(0, rec.atual), FASES.length - 1));   // continua de onde parou
 mostrarRecorde();

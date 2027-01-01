@@ -38,14 +38,17 @@ const Conquistas = (() => {
       ["t1", T, "🚪", "Achei a saída", "Passe a fase 1-1", t.fases, 1],
       ...[["🌱","Confiança zero"],["🌵","Pé de cacto"],["🧢","Cabeça dura"],["🌀","Porteiro"],["🧱","Pedreiro"],["🕶️","Olhos da mente"],["🙃","Canhoto"],["🦘","Canguru"],["🪨","Pés leves"]]
         .map(([m, n], i) => ["tw" + (i + 1), T, m, n, `Passe o mundo ${i + 1} do Troll`, t.fases, (i + 1) * 5]),
-      ["t50", T, "🏆", "Venci o diabo", "Passe todas as 50 fases", t.fases, 50],
+      ["t50", T, "🏆", "Venci o diabo", "Passe o mundo 10 (fase 50)", t.fases, 50],
+      ...[["📚","Aprendiz"],["🌹","Jardineiro"],["🌋","Sismógrafo"],["🗝️","Chaveiro"],["🏃","Maratonista"],["🦇","Morcego"],["🪞","Espelhado"],["🤸","Acrobata"],["🏚️","Arqueólogo"]]
+        .map(([m, n], i) => ["tw" + (i + 11), T, m, n, `Passe o mundo ${i + 11} do Troll`, t.fases, 55 + i * 5]),
+      ["t100", T, "🐐", "Lenda absoluta", "Passe todas as 100 fases", t.fases, 100],
       ["tl1", T, "✨", "Sem cair nenhuma vez", "Passe um mundo inteiro sem morrer", t.mundosLimpos, 1],
       ["tl3", T, "🌟", "Vidente", "Passe 3 mundos sem morrer", t.mundosLimpos, 3],
       ["tm50", T, "🩹", "Ralado", "Morra 50 vezes", t.totalMortes, 50],
       ["tm100", T, "💀", "Cem tombos", "Morra 100 vezes", t.totalMortes, 100],
       ["tm500", T, "🪦", "Não aprende", "Morra 500 vezes", t.totalMortes, 500],
       ["tm1000", T, "👻", "Já é de casa", "Morra 1000 vezes", t.totalMortes, 1000],
-      ["tz", T, "🎯", "Profissional", "Zere o Troll com menos de 100 mortes", t.mortesZerado !== null && t.mortesZerado < 100 ? 1 : 0, 1],
+      ["tz", T, "🎯", "Profissional", "Zere as 100 fases do Troll com menos de 500 mortes", t.mortesZerado !== null && t.mortesZerado < 500 ? 1 : 0, 1],
 
       ["f1", N, "🕐", "Primeira hora", "Sobreviva até 1 AM no FNAF", horas, 1],
       ["f2", N, "🕑", "Ainda vivo", "Sobreviva até 2 AM", horas, 2],
@@ -67,7 +70,7 @@ const Conquistas = (() => {
       ["s8", I, "🗺️", "Explorador", "Visite Vídeos, Retrospectiva, Tempo sem postar e Counter Attack", Math.min(1, s.videos) + Math.min(1, s.retrospectiva) + Math.min(1, s.semPostar) + Math.min(1, s.counter), 4],
       ["s9", I, "📅", "Voltou!", "Entre no site em 3 dias diferentes", s.dias, 3],
       ["s10", I, "❤️", "Fã de verdade", "Entre no site em 30 dias diferentes", s.dias, 30],
-      ["s11", "conquistas.html", "🧨", "Recomeço", "Descubra como apagar tudo… e apague", s.recomecou, 1]
+      ["s11", "conquistas.html", "🧨", "Recomeço", "Um segredo espera por quem termina a fase 100 do Troll…", s.recomecou, 1]
     ];
     const pronta = L.map(([id, url, medalha, nome, como, feito, meta]) => ({ id, url, medalha, nome, como, feito, meta }));
     const ganhas = pronta.filter(c => c.feito >= c.meta).length;
