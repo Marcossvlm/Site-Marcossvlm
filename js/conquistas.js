@@ -70,7 +70,7 @@ const Conquistas = (() => {
       ["s8", I, "🗺️", "Explorador", "Visite Vídeos, Retrospectiva, Tempo sem postar e Counter Attack", Math.min(1, s.videos) + Math.min(1, s.retrospectiva) + Math.min(1, s.semPostar) + Math.min(1, s.counter), 4],
       ["s9", I, "📅", "Voltou!", "Entre no site em 3 dias diferentes", s.dias, 3],
       ["s10", I, "❤️", "Fã de verdade", "Entre no site em 30 dias diferentes", s.dias, 30],
-      ["s12", I, "🟥", "Modo vermelho", "O azul não é a única cor… há quem saiba um segredo", s.vermelho, 1],
+      ["s12", I, "🟥", "Modo vermelho", "Alguém escondido pode te contar um segredo… se for apertado X vezes", s.vermelho, 1],
       ["s11", "conquistas.html", "🧨", "Recomeço", "Um segredo espera por quem termina a fase 100 do Troll…", s.recomecou, 1]
     ];
     const pronta = L.map(([id, url, medalha, nome, como, feito, meta]) => ({ id, url, medalha, nome, como, feito, meta }));
