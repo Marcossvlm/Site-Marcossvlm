@@ -53,6 +53,21 @@ async function ytVideos(uploads){
   return lista;
 }
 
+// Vídeo de um ano anterior postado perto do dia de hoje (até "margem" dias). null = não tem.
+function videoDestaEpoca(videos, margem = 10, hoje = new Date()){
+  let melhor = null, menor = margem + 1;
+  videos.forEach(v => {
+    const d = new Date(v.data);
+    for (const ano of [hoje.getFullYear() - 1, hoje.getFullYear(), hoje.getFullYear() + 1]){
+      const alvo = new Date(ano, d.getMonth(), d.getDate());
+      const dist = Math.abs(alvo - new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())) / 86400000;
+      const anosAtras = ano - d.getFullYear();
+      if (anosAtras >= 1 && dist < menor){ menor = dist; melhor = v; }
+    }
+  });
+  return melhor;
+}
+
 // Anima um número subindo/descendo até o valor novo
 function animarNumero(el, para){
   const de = Number(el.dataset.v || 0); el.dataset.v = para;
@@ -65,9 +80,13 @@ function animarNumero(el, para){
 }
 
 // Inscritos ao vivo: atualiza sozinho de tempos em tempos
-async function iniciarInscritos(el){
+async function iniciarInscritos(el, aoAtualizar){
   async function atualizar(){
-    try { animarNumero(el, (await ytCanal()).inscritos); }
+    try {
+      const total = (await ytCanal()).inscritos;
+      animarNumero(el, total);
+      if (aoAtualizar) aoAtualizar(total);
+    }
     catch (e) { if (el.dataset.v === undefined) el.textContent = "—"; console.warn(e); }   // mantém o último número mostrado
   }
   atualizar(); setInterval(atualizar, C.youtube.atualizarInscritosACada * 1000);

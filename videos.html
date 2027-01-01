@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vídeos • Marcossvlm</title>
+<link rel="icon" type="image/png" href="midia/favicon.png">
+<link rel="apple-touch-icon" href="midia/apple-touch-icon.png">
+<meta name="description" content="Todos os vídeos do canal, com busca por título e ano.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vídeos do Marcossvlm">
+<meta property="og:description" content="Todos os vídeos do canal, com busca por título e ano.">
+<meta property="og:url" content="https://marcossvlm.github.io/Site-Marcossvlm/videos.html">
+<meta property="og:image" content="https://marcossvlm.github.io/Site-Marcossvlm/midia/previa.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap">
 <link rel="stylesheet" href="css/style.css">
@@ -17,6 +26,7 @@
 </div>
 <div class="linha" style="margin:22px 0">
   <input id="busca" placeholder="🔎 Buscar vídeo..." style="flex:1;min-width:200px">
+  <button class="btn" id="surpresa" type="button" disabled>🎲 Me surpreenda</button>
   <select id="ordem" style="width:auto" aria-label="Ordem"><option value="">Mais novos primeiro</option><option value="antigos">Mais antigos primeiro</option></select>
   <select id="ano" style="width:auto" aria-label="Filtrar por ano"><option value="">Todos os anos</option></select>
 </div>
@@ -32,6 +42,13 @@
     const videos = await ytVideos(canal.uploads);
     // Busca por título E filtro por ano funcionam juntos (a lógica está em youtube.js)
     montarVideos({ videos, lista: $("lista"), ano: $("ano"), busca: $("busca"), total: $("total"), ordem: $("ordem") });
+    if (videos.length){
+      $("surpresa").disabled = false;
+      $("surpresa").onclick = () => {
+        const v = videos[Math.floor(Math.random() * videos.length)];
+        window.open("https://www.youtube.com/watch?v=" + v.id, "_blank", "noopener");
+      };
+    }
   } catch (e) { console.warn(e); mostrarErro(document.querySelector("main"), "Não consegui falar com o YouTube."); }
 })();
 </script>

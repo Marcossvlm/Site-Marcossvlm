@@ -22,6 +22,10 @@ window.CONFIG = {
   },
 
 
+  /* --- META DE INSCRITOS (barra na página inicial) ----------------------
+     Quando bater, aparece a comemoração. Depois é só aumentar o número. */
+  metaInscritos: 300,
+
   /* --- PRÓXIMO VÍDEO (card da página inicial) ---------------------------
      Enquanto "data" estiver vazia, o card mostra o aviso de folga.
      Quando voltar, escreva a data assim: "2027-02-15T18:00:00-03:00" e aparece a contagem. */
@@ -158,6 +162,6 @@ window.CONFIG = {
     ["Vídeos", "videos.html"],
     ["Retrospectiva", "retrospectiva.html"],
     ["Tempo sem postar", "sem-postar.html"],
-    ["Jogos", "jogos.html", ["xadrez.html", "troll.html", "fnaf.html", "velha.html", "futi.html", "counter-attack.html"]]
+    ["Jogos", "jogos.html", ["xadrez.html", "troll.html", "fnaf.html", "velha.html", "futi.html", "counter-attack.html", "conquistas.html"]]
   ]
 };

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conquistas • Marcossvlm</title>
+<link rel="icon" type="image/png" href="midia/favicon.png">
+<link rel="apple-touch-icon" href="midia/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+
+<div class="linha" style="justify-content:space-between">
+  <div><h1 class="titulo">Conquistas 🏅</h1><p class="sub" id="total"></p></div>
+  <img class="marcos flutua" data-n="2" style="height:150px">
+</div>
+<p class="sub" style="font-size:1rem">As medalhas ficam guardadas só neste navegador.</p>
+<section class="grade" id="lista" style="margin-top:24px"></section>
+<div class="coord"><a class="btn sec" href="jogos.html">⬅ Jogos</a></div>
+</main>
+<script src="js/config.js"></script>
+<script src="js/comum.js"></script>
+<script src="js/placar.js"></script>
+<script>
+const velha = Placar.ler("velha", { vitorias: 0, derrotas: 0, empates: 0 });
+const troll = Placar.ler("troll", { fases: 0, mortesZerado: null });
+const fnaf = Placar.ler("fnaf", { noites: 0, melhor: 0 });
+const partidas = velha.vitorias + velha.derrotas + velha.empates;
+// [jogo, medalha, nome, como ganhar, quanto já fez, quanto precisa]
+const CONQUISTAS = [
+  ["velha.html", "❌", "Primeira vitória", "Vença o Marcossvlm na velha", velha.vitorias, 1],
+  ["velha.html", "🤝", "Deu velha", "Empate uma partida contra o Marcossvlm", velha.empates, 1],
+  ["velha.html", "👑", "Rei da velha", "Vença 5 partidas", velha.vitorias, 5],
+  ["velha.html", "🔁", "Não desiste", "Jogue 10 partidas contra o Marcossvlm", partidas, 10],
+  ["troll.html", "😅", "Caiu na pegadinha", "Passe a fase 1 do Troll", troll.fases, 1],
+  ["troll.html", "😈", "Desconfiado", "Passe 10 fases do Troll", troll.fases, 10],
+  ["troll.html", "🧠", "Ninguém me engana", "Passe 50 fases do Troll", troll.fases, 50],
+  ["troll.html", "🏆", "Zerou o Troll", "Passe todas as 110 fases", troll.fases, 110],
+  ["fnaf.html", "🔦", "Metade da noite", "Sobreviva até 3 AM no FNAF", Math.floor(fnaf.melhor / 45), 3],
+  ["fnaf.html", "🌅", "6 AM!", "Vença uma noite no FNAF", fnaf.noites, 1],
+  ["fnaf.html", "🐻", "Dono do escritório", "Vença 3 noites", fnaf.noites, 3]
+];
+const ganhas = CONQUISTAS.filter(c => c[4] >= c[5]).length;
+$("total").textContent = `Você ganhou ${ganhas} de ${CONQUISTAS.length}.`;
+CONQUISTAS.forEach(([url, medalha, nome, como, feito, meta]) => {
+  const a = document.createElement("a");
+  a.className = "card revelar conquista" + (feito >= meta ? " ganha" : ""); a.href = url;
+  a.innerHTML = `<div class="medalha">${feito >= meta ? medalha : "🔒"}</div><h2>${nome}</h2><p class="sub">${como}</p><p class="rotulo">${Math.min(feito, meta)} de ${meta}</p>`;
+  $("lista").appendChild(a);
+});
+animarEntrada($("lista"));
+</script>
+</body>
+</html>

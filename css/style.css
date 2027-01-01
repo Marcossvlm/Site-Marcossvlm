@@ -210,3 +210,17 @@ html[data-tema="claro"] .velha button.o{color:var(--azul)}
 .thumb-ultimo{display:block;width:45%;flex:none;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
 .thumb-ultimo[hidden]{display:none}
 #ultimoTitulo{min-width:0;font-size:.95rem;word-break:break-word;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+
+/* ===== META DE INSCRITOS ===== */
+.meta{margin-top:8px}.meta[hidden],#epoca[hidden]{display:none}
+.meta-barra{height:10px;border-radius:99px;background:var(--borda);overflow:hidden;margin-bottom:6px}
+.meta-barra span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--azul-claro),var(--destaque));transition:width 1.2s var(--suave-anim)}
+.meta .rotulo{font-size:.9rem}
+
+/* ===== CONQUISTAS ===== */
+.conquista{text-align:center;opacity:.65}
+.conquista.revelar.visivel{opacity:.65}
+.conquista.ganha.revelar.visivel{opacity:1}
+.conquista.ganha{border-color:var(--destaque)}
+.medalha{font-size:3rem;line-height:1.3}
+#epocaLista{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}   /* um vídeo só não estica a linha toda */

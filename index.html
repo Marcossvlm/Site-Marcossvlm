@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Início • Marcossvlm</title>
+<link rel="icon" type="image/png" href="midia/favicon.png">
+<link rel="apple-touch-icon" href="midia/apple-touch-icon.png">
+<meta name="description" content="Vídeos, jogos, retrospectiva do canal e o tempo sem postar.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Site do Marcossvlm">
+<meta property="og:description" content="Vídeos, jogos, retrospectiva do canal e o tempo sem postar.">
+<meta property="og:url" content="https://marcossvlm.github.io/Site-Marcossvlm/">
+<meta property="og:image" content="https://marcossvlm.github.io/Site-Marcossvlm/midia/previa.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap">
 <link rel="stylesheet" href="css/style.css">
@@ -23,10 +32,15 @@
 </section>
 
 <section class="contadores">
-  <div class="card revelar"><div class="rotulo">Inscritos agora (ao vivo)</div><div class="numero" id="inscritos">...</div></div>
+  <div class="card revelar"><div class="rotulo">Inscritos agora (ao vivo)</div><div class="numero" id="inscritos">...</div><div class="meta" id="meta" hidden><div class="meta-barra" role="progressbar" aria-label="Meta de inscritos" aria-valuemin="0"><span id="metaCheia"></span></div><div class="rotulo" id="metaTexto"></div></div></div>
   <div class="card largo revelar"><div class="rotulo">Tempo sem postar vídeo</div><div class="linha" style="justify-content:space-between"><div class="tempo" id="semPostar"><div><b>–</b><span>dias</span></div></div><div class="humor-caixa"><div class="fala-humor" id="falaHumor" aria-live="polite"></div><button type="button" class="humor-btn" aria-label="Falar com o bonequinho" title="Toque em mim"><img class="marcos" id="humor" data-n="2" style="height:84px"></button></div></div></div>
   <div class="card revelar"><div class="rotulo">Próximo vídeo</div><div class="numero" id="proximo" style="font-size:1.7rem"></div><div class="rotulo" id="proximoTexto"></div></div>
   <a class="card revelar" id="ultimo" target="_blank" rel="noopener"><div class="rotulo">Último vídeo</div><div class="ultimo-linha"><img id="ultimoThumb" class="thumb-ultimo" alt="" hidden><div id="ultimoTitulo">carregando...</div></div></a>
+</section>
+
+<section id="epoca" hidden>
+  <h2 style="margin-top:40px">🕰️ Nesta época no canal</h2>
+  <div class="grade" id="epocaLista"></div>
 </section>
 
 <h2 style="margin-top:40px" class="revelar">Explore o site</h2>
@@ -41,7 +55,15 @@
 <script src="js/youtube.js"></script>
 <script>
 $("verCanal").href = C.youtube.link;
-iniciarInscritos($("inscritos"));
+iniciarInscritos($("inscritos"), total => {
+  const meta = C.metaInscritos;
+  if (!meta) return;
+  const falta = meta - total, barra = document.querySelector(".meta-barra");
+  $("meta").hidden = false;
+  $("metaCheia").style.width = Math.min(100, total / meta * 100) + "%";
+  barra.setAttribute("aria-valuemax", meta); barra.setAttribute("aria-valuenow", Math.min(total, meta));
+  $("metaTexto").textContent = falta > 0 ? `Meta: ${meta} • faltam ${falta}` : `🎉 Meta de ${meta} batida! Obrigado! 🎉`;
+});
 
 // Próximo vídeo: conta até a data do config.js; sem data (ou data passada), mostra a folga
 (function proximoVideo(){
@@ -55,11 +77,17 @@ iniciarInscritos($("inscritos"));
 (async () => {
   try {
     const canal = await ytCanal();
-    const v = (await ytVideos(canal.uploads))[0];
+    const videos = await ytVideos(canal.uploads), v = videos[0];
     if (!v){ $("ultimoTitulo").textContent = "Nenhum vídeo ainda"; return; }   // canal sem vídeos
     iniciarSemPostar($("semPostar"), v.data, $("humor"), $("falaHumor"));   // o bonequinho troca conforme os dias
     $("ultimo").href = "https://www.youtube.com/watch?v=" + v.id;
     $("ultimoTitulo").textContent = v.titulo;
+    const antigo = videoDestaEpoca(videos);
+    if (antigo){
+      $("epocaLista").appendChild(cartaoVideo(antigo));
+      $("epoca").hidden = false;
+      animarEntrada($("epoca"));
+    }
     if (v.img){   // miniatura do vídeo; se não carregar, o card fica só com o título
       const t = $("ultimoThumb");
       t.onload = () => t.hidden = false;
