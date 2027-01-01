@@ -127,7 +127,7 @@ function montarLayout(){
   document.body.insertAdjacentHTML("beforeend", `
     <footer>Site do ${C.nomeDoSite}</footer>
     <button class="musica-btn" id="musicaBtn" title="Música">🔇</button>
-    <div class="espiando" title="Clica em mim 👋"><img class="marcos com-mouse" data-n="6" alt=""><img class="marcos parado" data-n="1" alt=""></div>`);
+    <div class="espiando" title="Clica em mim 👋"><img class="marcos parado" data-n="1" alt=""><img class="marcos com-mouse" data-n="6" alt=""></div>`);
   aplicarTema(temaAtual);
   // só aparece no site vermelho; depois de voltar ao azul, o vermelho só volta com o código
   document.getElementById("corBtn").onclick = () => {

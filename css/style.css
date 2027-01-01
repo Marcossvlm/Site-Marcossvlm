@@ -279,8 +279,10 @@ html.vermelho #temaBtn{margin-left:0}
 .balao{transition:opacity .25s,transform .5s var(--suave-anim)}
 .espiando:not(:hover)~.balao.ligado{transform:translateY(81px)}
 
-/* boneco escondido: duas imagens sobrepostas, uma some enquanto a outra aparece */
+/* boneco escondido em duas camadas: o desenho 1 embaixo e o 6 em cima, que aparece com fade */
 .espiando img{display:block;height:100%;transition:opacity .45s ease}
 .espiando .parado{position:absolute;left:3.6%;top:2%;height:98%}   /* medido para a cabeça ficar no mesmo lugar nos dois desenhos */
-.espiando .com-mouse,.espiando:hover .parado{opacity:0}
+.espiando .com-mouse{position:relative;opacity:0}
 .espiando:hover .com-mouse{opacity:1}
+.espiando:hover .parado{opacity:0;transition-delay:.45s}            /* só some depois que o de cima já cobriu tudo */
+.espiando:hover img{animation:pulinho .5s var(--suave-anim)}        /* o pulinho é das duas camadas juntas */
