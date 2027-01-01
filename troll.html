@@ -25,11 +25,13 @@
   <button data-k="Space">PULAR</button>
   <button data-k="ArrowRight">DIREITA ▶</button>
 </div>
+<p class="placar" id="placar"></p>
 <div class="coord"><button class="btn" id="reiniciar">🔄 Recomeçar do zero</button></div>
 
 </main>
 <script src="js/config.js"></script>
 <script src="js/comum.js"></script>
+<script src="js/placar.js"></script>
 <script>
 /* TROLL.
    Plataforma com 10 fases. Os desenhos ficam na pasta "sprite" (jogador.png, bandeira.png, espinho.png, armadilha.png, chao.png, chao-falso.png, chao-oculto.png). Se um desenho faltar, aparece um quadrado colorido no lugar.
@@ -251,6 +253,19 @@ const FASES = FASES_BASE.concat(gerarFases(100));
 
 let fase = 0, mortes = 0, p, msg = "", msgAte = 0, pausa = false, timerFase = null;
 
+// Recorde neste navegador: quantas fases já passou e o menor número de mortes para zerar
+const lerRecorde = () => Placar.ler("troll", { fases: 0, mortesZerado: null });
+function mostrarRecorde(){
+  const r = lerRecorde();
+  $("placar").textContent = `Seu recorde: ${r.fases} de ${FASES.length} fases` + (r.mortesZerado === null ? "" : ` • zerou com ${r.mortesZerado} mortes`);
+}
+function salvarRecorde(){
+  const r = lerRecorde();
+  r.fases = Math.max(r.fases, fase + 1);
+  if (fase === FASES.length - 1) r.mortesZerado = r.mortesZerado === null ? mortes : Math.min(r.mortesZerado, mortes);
+  Placar.salvar("troll", r); mostrarRecorde();
+}
+
 function iniciar(n){
   fase = n;
   const L = FASES[n];
@@ -270,6 +285,7 @@ function morrer(causa){
 function venceu(){
   if (pausa) return;                                    // já venceu: não conta duas vezes
   pausa = true;
+  salvarRecorde();
   if (fase === FASES.length - 1){ dizer("Você zerou... ou não? 😈 Clique em Recomeçar.", 999999); return; }
   dizer(`Fase ${fase + 1} zerada... mas a próxima é pior 😈`, 1800);
   timerFase = setTimeout(() => {
@@ -354,6 +370,7 @@ $("reiniciar").onclick = () => {
   soltarTudo(); mortes = 0; pausa = false; iniciar(0); dizer(`Fase 1: ${FASES[0].titulo}`, 2600);
 };
 iniciar(0);
+mostrarRecorde();
 dizer(`Fase 1: ${FASES[0].titulo}`, 2600);
 requestAnimationFrame(frame);
 </script>

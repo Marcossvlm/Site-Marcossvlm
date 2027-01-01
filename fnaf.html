@@ -209,6 +209,7 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:Ari
 <div id="susto">
   <img id="sustoImg" src="sprites FNAF/susto.png" alt="">
   <div class="reserva-susto" id="sustoTxt"></div>
+  <p id="placarSusto" style="color:#ffd24a;text-align:center"></p>
   <button class="btn-fechar" style="position:static;transform:none" onclick="recomecar()">RECOMEÇAR</button>
 </div>
 
@@ -237,10 +238,13 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:Ari
       <li>Os bichos andam pelas salas. As câmeras mostram onde eles estão.</li>
     </ul>
   </div>
+  <p id="placarTela" style="color:#ffd24a"></p>
   <button id="telaBotao" onclick="comecar()">COMEÇAR A NOITE</button>
 </div>
 
+<script src="js/placar.js"></script>
 <script>
+setTimeout(() => mostrarRecorde(), 0);
 /* =====================================================================
    FNAF DO MARCOSSVLM. Toda a configuração (sprites, tempos, mapa) fica aqui.
    Para trocar um bicho, substitua o arquivo em "sprites FNAF/" com o mesmo nome.
@@ -316,6 +320,22 @@ function liberarAudio(){
   });
 }
 ["pointerdown", "keydown", "touchend"].forEach(ev => document.addEventListener(ev, liberarAudio, { capture: true, passive: true }));
+
+// Recorde neste navegador: noites vencidas e até que hora já sobreviveu
+const lerRecorde = () => Placar.ler("fnaf", { noites: 0, melhor: 0 });
+const horaDe = t => { const h = Math.min(6, Math.floor(t / (F.duracao / 6))); return (h === 0 ? 12 : h) + " AM"; };
+function mostrarRecorde(){
+  const r = lerRecorde();
+  const texto = r.noites || r.melhor ? `Noites vencidas: ${r.noites} • Recorde: até ${horaDe(r.melhor)}` : "";
+  document.getElementById("placarTela").textContent = texto;
+  document.getElementById("placarSusto").textContent = texto;
+}
+function salvarRecorde(venceuNoite){
+  const r = lerRecorde();
+  if (venceuNoite) r.noites++;
+  r.melhor = Math.max(r.melhor, Math.min(E.t, F.duracao));
+  Placar.salvar("fnaf", r); mostrarRecorde();
+}
 
 function novoEstado(){
   return {
@@ -450,6 +470,7 @@ function atualizar(dt){
 function vencer(){
   if (E.view === "fim") return;
   E.view = "fim";
+  salvarRecorde(true);
   soltarTudo(); pararSons();
   mostrarTela("6 AM 🎉", "Você sobreviveu à noite! Quer jogar de novo?", "JOGAR DE NOVO", () => recomecar());
 }
@@ -457,6 +478,7 @@ function vencer(){
 function morrer(quem){
   if (E.view === "fim") return;
   E.view = "fim";
+  salvarRecorde(false);
   soltarTudo(); pararSons();
   const msg = quem === "bolinha" ? "A bolinha te pegou!" : `${quem.toUpperCase()} te pegou!`;
   document.getElementById("sustoTxt").textContent = msg;

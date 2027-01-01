@@ -164,3 +164,31 @@ footer img{height:60px;vertical-align:middle;margin-right:8px}
 .chat-form{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .chat-form input{flex:1;min-width:120px}
 .chat-form input:first-child{flex:0 0 130px;min-width:0}
+
+/* ===== MODO CLARO ===== */
+.tema-btn{margin-left:auto;margin-right:10px;width:40px;height:40px;flex:none;border:0;border-radius:50%;background:rgba(255,255,255,.2);font-size:20px;cursor:pointer;transition:transform var(--rapido),background var(--rapido)}
+.tema-btn:hover{background:rgba(255,255,255,.34);transform:scale(1.1)}
+html[data-tema="claro"]{--fundo:#eaf2ff;--card:rgba(255,255,255,.84);--borda:rgba(10,60,140,.18);--texto:#0c1b33;--suave:#425474;--destaque:#9a5b00}
+html[data-tema="claro"] body{background:linear-gradient(rgba(234,242,255,.86),rgba(234,242,255,.94)),url(../midia/fundo.jpg) center/cover fixed}
+html[data-tema="claro"] :is(input,textarea,select){background:#fff;color:var(--texto)}
+html[data-tema="claro"] .btn.sec{background:rgba(10,60,140,.14);color:var(--texto)}
+html[data-tema="claro"] .btn.sec:hover{background:rgba(10,60,140,.24)}
+html[data-tema="claro"] :is(footer,.fala,#chat){background:rgba(255,255,255,.75)}
+html[data-tema="claro"] .canal{background:rgba(255,255,255,.94)}
+html[data-tema="claro"] .abas .on{color:var(--texto);border-color:var(--texto)}
+html[data-tema="claro"] .marcas span:is(:hover,.on){color:var(--texto)}
+html[data-tema="claro"] .slider input[type=range]{background:linear-gradient(90deg,var(--azul-claro) var(--p,0%),rgba(10,60,140,.18) var(--p,0%))}
+html[data-tema="claro"] .chat-linha.eu{color:var(--azul-escuro)}
+html[data-tema="claro"] .velha button{background:#fff;box-shadow:0 4px 14px rgba(10,60,140,.18)}
+html[data-tema="claro"] .velha button.x{color:var(--destaque)}
+html[data-tema="claro"] .velha button.o{color:var(--azul)}
+
+/* ===== PLACAR DOS JOGOS ===== */
+.placar{text-align:center;color:var(--suave);margin:12px auto}
+.placar b{color:var(--destaque)}
+
+/* ===== PÁGINA DO COUNTER ATTACK ===== */
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px}
+.galeria figure{padding:0;overflow:hidden;margin:0}
+.galeria img{display:block;width:100%;height:auto;cursor:zoom-in}
+.galeria figcaption{padding:12px 14px;color:var(--suave)}

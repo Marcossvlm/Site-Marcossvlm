@@ -39,6 +39,7 @@
   <div class="status" id="status"></div>
   <div class="fala" id="fala" aria-live="polite" style="display:none"></div>
   <div class="velha" id="tab"></div>
+  <p class="placar" id="placar" style="display:none"></p>
   <div id="chat" style="display:none"></div>
   <div class="coord"><button class="btn sec" id="bReiniciar">🔄 Nova partida</button><button class="btn sec" onclick="location.reload()">⬅ Sair</button></div>
 </div>
@@ -46,6 +47,7 @@
 </main>
 <script src="js/config.js"></script>
 <script src="js/comum.js"></script>
+<script src="js/placar.js"></script>
 <script>
 /* JOGO DA VELHA: contra o Marcossvlm (computador), mesmo aparelho, ou online (sem servidor, ver comum.js).
    Online: quem cria a sala é X, quem entra com o mesmo código é O. Só 2 jogadores por sala. */
@@ -71,7 +73,22 @@ const falaInicioO = criarFala($("fala"), VB.nome, caminhoPersonagem(VB.personage
 let timerBot = 0;
 const agendarBot = () => { clearTimeout(timerBot); timerBot = setTimeout(jogadaDoBot, 600); };
 
+// Placar contra o Marcossvlm
+const lerPlacar = () => Placar.ler("velha", { vitorias: 0, derrotas: 0, empates: 0 });
+function mostrarPlacar(){
+  const p = lerPlacar(), el = $("placar");
+  el.style.display = contraBot ? "" : "none";
+  el.textContent = `Seu placar • Vitórias: ${p.vitorias} • Derrotas: ${p.derrotas} • Empates: ${p.empates}`;
+}
+function contarResultado(){   // chamada uma vez, logo depois da jogada que termina a partida
+  if (!contraBot || !dados.fim) return;
+  const p = lerPlacar();
+  p[dados.fim === "empate" ? "empates" : dados.fim === minha ? "vitorias" : "derrotas"]++;
+  Placar.salvar("velha", p); mostrarPlacar();
+}
+
 function mostrarJogo(online){
+  mostrarPlacar();
   $("entrada").style.display = "none"; $("jogo").style.display = "block";
   $("chat").style.display = online ? "block" : "none";   // chat só na partida online
   $("fala").style.display = contraBot ? "" : "none";     // balão só contra o Marcossvlm
@@ -102,6 +119,7 @@ function escolherBot(c){
 function jogadaDoBot(){
   if (!contraBot || !dados || dados.fim || dados.vez !== simboloBot) return;
   marcar(escolherBot(dados.c), simboloBot);
+  contarResultado();
   desenhar();
   if (dados.fim === simboloBot) falas.ganhei();
   else if (dados.fim === "empate") falas.empate();
@@ -180,6 +198,7 @@ function desenhar(){
 function jogar(i){
   if (contraBot){
     if (!marcar(i, minha)) return;
+    contarResultado();
     desenhar();
     if (dados.fim === minha) falas.perdi();
     else if (dados.fim === "empate") falas.empate();

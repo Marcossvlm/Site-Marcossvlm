@@ -25,6 +25,7 @@
 <section class="contadores">
   <div class="card revelar"><div class="rotulo">Inscritos agora (ao vivo)</div><div class="numero" id="inscritos">...</div></div>
   <div class="card revelar"><div class="rotulo">Tempo sem postar vídeo</div><div class="linha" style="flex-wrap:nowrap"><div class="tempo" id="semPostar"><div><b>–</b><span>dias</span></div></div><img class="marcos" id="humor" data-n="2" style="height:84px;margin-left:auto"></div></div>
+  <div class="card revelar"><div class="rotulo">Próximo vídeo</div><div class="numero" id="proximo" style="font-size:1.7rem"></div><div class="rotulo" id="proximoTexto"></div></div>
   <a class="card revelar" id="ultimo" target="_blank" rel="noopener"><div class="rotulo">Último vídeo</div><div id="ultimoTitulo">carregando...</div></a>
 </section>
 
@@ -41,6 +42,16 @@
 <script>
 $("verCanal").href = C.youtube.link;
 iniciarInscritos($("inscritos"));
+
+// Próximo vídeo: conta até a data do config.js; sem data (ou data passada), mostra a folga
+(function proximoVideo(){
+  const P = C.proximoVideo, falta = new Date(P.data) - Date.now();
+  if (!P.data || !(falta > 0)){ $("proximo").textContent = P.titulo; $("proximoTexto").textContent = P.texto; return; }
+  const min = Math.floor(falta / 60000), dias = Math.floor(min / 1440), horas = Math.floor(min % 1440 / 60);
+  $("proximo").textContent = `${dias}d ${horas}h ${min % 60}min`;
+  $("proximoTexto").textContent = "até o próximo vídeo";
+  setTimeout(proximoVideo, 30000);
+})();
 (async () => {
   try {
     const canal = await ytCanal();

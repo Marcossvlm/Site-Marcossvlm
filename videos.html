@@ -17,6 +17,7 @@
 </div>
 <div class="linha" style="margin:22px 0">
   <input id="busca" placeholder="🔎 Buscar vídeo..." style="flex:1;min-width:200px">
+  <select id="ordem" style="width:auto" aria-label="Ordem"><option value="">Mais novos primeiro</option><option value="antigos">Mais antigos primeiro</option></select>
   <select id="ano" style="width:auto" aria-label="Filtrar por ano"><option value="">Todos os anos</option></select>
 </div>
 <section class="grade" id="lista"></section>
@@ -30,7 +31,7 @@
     const canal = await ytCanal();
     const videos = await ytVideos(canal.uploads);
     // Busca por título E filtro por ano funcionam juntos (a lógica está em youtube.js)
-    montarVideos({ videos, lista: $("lista"), ano: $("ano"), busca: $("busca"), total: $("total") });
+    montarVideos({ videos, lista: $("lista"), ano: $("ano"), busca: $("busca"), total: $("total"), ordem: $("ordem") });
   } catch (e) { console.warn(e); mostrarErro(document.querySelector("main"), "Não consegui falar com o YouTube."); }
 })();
 </script>

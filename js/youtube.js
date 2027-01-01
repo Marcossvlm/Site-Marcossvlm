@@ -95,21 +95,29 @@ function iniciarSemPostar(el, dataUltimo, img){
 // anoFixo = mostra só aquele ano, sem menu (a retrospectiva usa o slider).
 // Usada em videos.html e na retrospectiva: mexa aqui e as duas mudam juntas.
 // ano = <select>, busca = <input>, lista = onde os cartões vão, total = texto de contagem.
-function montarVideos({ videos, lista, ano, busca, total, anoFixo }){
+function montarVideos({ videos, lista, ano, busca, total, anoFixo, ordem }){
   if (ano){
     const anos = [...new Set(videos.map(v => new Date(v.data).getFullYear()))].sort((a, b) => b - a);
     ano.insertAdjacentHTML("beforeend", anos.map(a => `<option value="${a}">${a}</option>`).join(""));
     ano.onchange = mostrar;
   }
   if (busca) busca.oninput = mostrar;
+  if (ordem) ordem.onchange = mostrar;
+  // "Música" e "musica" são a mesma coisa na busca
+  const simples = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   function mostrar(){
-    const texto = busca ? busca.value.toLowerCase() : "";
+    const palavras = busca ? simples(busca.value).split(/\s+/).filter(Boolean) : [];
     const escolhido = anoFixo != null ? anoFixo : (ano ? ano.value : "");
     lista.innerHTML = "";
     const achados = videos.filter(v =>
-      v.titulo.toLowerCase().includes(texto) &&
+      palavras.every(p => simples(v.titulo).includes(p)) &&
       (!escolhido || new Date(v.data).getFullYear() === Number(escolhido)));
+    if (ordem && ordem.value === "antigos") achados.reverse();
     achados.forEach(v => lista.appendChild(cartaoVideo(v)));
+    if (!achados.length){
+      const aviso = document.createElement("p"); aviso.className = "msg"; aviso.textContent = "Nenhum vídeo encontrado. Tente outra palavra ou outro ano.";
+      lista.appendChild(aviso);
+    }
     if (total) total.textContent = achados.length + " vídeos" + (escolhido ? " em " + escolhido : "");
     animarEntrada(lista);
   }
@@ -154,12 +162,12 @@ function graficoSemPostar(videos, el, ano){
   marcas.forEach(d => {
     if (d < ini || d > fim) return;
     const x = xDe(d);
-    svg += `<line x1="${x}" x2="${x}" y1="${pad.t}" y2="${H - pad.b}" stroke="rgba(255,255,255,.12)"/>`;
-    svg += `<text x="${x + 4}" y="${H - 10}" fill="#b8c8e6" font-size="13">${total ? d.getFullYear() : d.toLocaleDateString("pt-BR", { month: "short" })}</text>`;
+    svg += `<line x1="${x}" x2="${x}" y1="${pad.t}" y2="${H - pad.b}" style="stroke:var(--borda)"/>`;
+    svg += `<text x="${x + 4}" y="${H - 10}" style="fill:var(--suave)" font-size="13">${total ? d.getFullYear() : d.toLocaleDateString("pt-BR", { month: "short" })}</text>`;
   });
   [0, Math.round(yMax / 2), Math.round(yMax)].forEach(v => {
-    svg += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${yDe(v)}" y2="${yDe(v)}" stroke="rgba(255,255,255,.1)"/>`;
-    svg += `<text x="${pad.l - 8}" y="${yDe(v) + 5}" fill="#b8c8e6" font-size="13" text-anchor="end">${v}</text>`;
+    svg += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${yDe(v)}" y2="${yDe(v)}" style="stroke:var(--borda)"/>`;
+    svg += `<text x="${pad.l - 8}" y="${yDe(v) + 5}" style="fill:var(--suave)" font-size="13" text-anchor="end">${v}</text>`;
   });
   barras.forEach(b => {
     const x = xDe(b.x), y = yDe(b.dias);

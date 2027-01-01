@@ -4,6 +4,20 @@
    ===================================================================== */
 const C = window.CONFIG;
 
+/* ---------- TEMA CLARO / ESCURO (lembra a escolha neste navegador) ---------- */
+function aplicarTema(tema){
+  document.documentElement.dataset.tema = tema;
+  const b = document.getElementById("temaBtn");
+  if (b){
+    b.textContent = tema === "claro" ? "🌙" : "☀️";
+    b.title = tema === "claro" ? "Usar modo escuro" : "Usar modo claro";
+    b.setAttribute("aria-label", b.title);
+  }
+}
+let temaAtual = "escuro";
+try { if (localStorage.getItem("tema") === "claro") temaAtual = "claro"; } catch (e) {}
+aplicarTema(temaAtual);   // antes de montar a página, para não piscar
+
 /* ---------- PERSONAGEM ---------- */
 // Caminho da imagem número n (1 até total). Ex: personagem/marcossvlm3.png
 function caminhoPersonagem(n){
@@ -49,6 +63,7 @@ function montarLayout(){
   document.body.insertAdjacentHTML("afterbegin", `
     <nav class="nav" id="nav">
       <a class="logo" href="index.html"><img class="marcos" data-n="2"> ${C.nomeDoSite}</a>
+      <button class="tema-btn" id="temaBtn" type="button"></button>
       <button class="menu-btn" id="menuBtn" aria-label="Abrir menu">☰</button>
       <ul id="menuLista">${links}</ul>
     </nav>`);
@@ -56,6 +71,12 @@ function montarLayout(){
     <footer>Site do ${C.nomeDoSite}</footer>
     <button class="musica-btn" id="musicaBtn" title="Música">🔇</button>
     <img class="marcos espiando" data-n="6" title="Clica em mim 👋">`);
+  aplicarTema(temaAtual);
+  document.getElementById("temaBtn").onclick = () => {
+    temaAtual = temaAtual === "claro" ? "escuro" : "claro";
+    try { localStorage.setItem("tema", temaAtual); } catch (e) {}
+    aplicarTema(temaAtual);
+  };
   const lista = document.getElementById("menuLista");
   document.getElementById("menuBtn").onclick = () => lista.classList.toggle("aberto");
   lista.onclick = e => e.target.tagName === "A" && lista.classList.remove("aberto");

@@ -22,6 +22,11 @@ window.CONFIG = {
   },
 
 
+  /* --- PRÓXIMO VÍDEO (card da página inicial) ---------------------------
+     Enquanto "data" estiver vazia, o card mostra o aviso de folga.
+     Quando voltar, escreva a data assim: "2027-02-15T18:00:00-03:00" e aparece a contagem. */
+  proximoVideo: { data: "", titulo: "Estou de folga 🏖️", texto: "Sem data para o próximo vídeo. Já já eu volto!" },
+
   musica: { arquivo: "midia/musica.mp3", volume: 0.35 },
 
   /* --- BOT DO XADREZ ---------------------------------------------------
@@ -117,6 +122,6 @@ window.CONFIG = {
     ["Vídeos", "videos.html"],
     ["Retrospectiva", "retrospectiva.html"],
     ["Tempo sem postar", "sem-postar.html"],
-    ["Jogos", "jogos.html", ["xadrez.html", "troll.html", "fnaf.html", "velha.html", "futi.html"]]
+    ["Jogos", "jogos.html", ["xadrez.html", "troll.html", "fnaf.html", "velha.html", "futi.html", "counter-attack.html"]]
   ]
 };
