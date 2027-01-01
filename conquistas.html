@@ -25,23 +25,41 @@
 <script src="js/comum.js"></script>
 <script src="js/placar.js"></script>
 <script>
-const velha = Placar.ler("velha", { vitorias: 0, derrotas: 0, empates: 0 });
-const troll = Placar.ler("troll", { fases: 0, mortesZerado: null });
+const velha = Placar.ler("velha", { vitorias: 0, derrotas: 0, empates: 0, melhorSeq: 0 });
+const troll = Placar.ler("troll2", { fases: 0, totalMortes: 0, mundosLimpos: 0, mortesZerado: null });
 const fnaf = Placar.ler("fnaf", { noites: 0, melhor: 0 });
+const site = Placar.ler("site", { bonequinho: 0, espiao: 0, tema: 0, surpresa: 0 });
 const partidas = velha.vitorias + velha.derrotas + velha.empates;
-// [jogo, medalha, nome, como ganhar, quanto já fez, quanto precisa]
+const horas = Math.floor(fnaf.melhor / 45);
+const V = "velha.html", T = "troll.html", N = "fnaf.html";
+// [página, medalha, nome, como ganhar, quanto já fez, quanto precisa]
 const CONQUISTAS = [
-  ["velha.html", "❌", "Primeira vitória", "Vença o Marcossvlm na velha", velha.vitorias, 1],
-  ["velha.html", "🤝", "Deu velha", "Empate uma partida contra o Marcossvlm", velha.empates, 1],
-  ["velha.html", "👑", "Rei da velha", "Vença 5 partidas", velha.vitorias, 5],
-  ["velha.html", "🔁", "Não desiste", "Jogue 10 partidas contra o Marcossvlm", partidas, 10],
-  ["troll.html", "😅", "Caiu na pegadinha", "Passe a fase 1 do Troll", troll.fases, 1],
-  ["troll.html", "😈", "Desconfiado", "Passe 10 fases do Troll", troll.fases, 10],
-  ["troll.html", "🧠", "Ninguém me engana", "Passe 50 fases do Troll", troll.fases, 50],
-  ["troll.html", "🏆", "Zerou o Troll", "Passe todas as 110 fases", troll.fases, 110],
-  ["fnaf.html", "🔦", "Metade da noite", "Sobreviva até 3 AM no FNAF", Math.floor(fnaf.melhor / 45), 3],
-  ["fnaf.html", "🌅", "6 AM!", "Vença uma noite no FNAF", fnaf.noites, 1],
-  ["fnaf.html", "🐻", "Dono do escritório", "Vença 3 noites", fnaf.noites, 3]
+  [V, "❌", "Primeira vitória", "Vença o Marcossvlm na velha", velha.vitorias, 1],
+  [V, "🤝", "Deu velha", "Empate uma partida contra o Marcossvlm", velha.empates, 1],
+  [V, "👑", "Rei da velha", "Vença 5 partidas", velha.vitorias, 5],
+  [V, "🔥", "Em chamas", "Vença 3 partidas seguidas", velha.melhorSeq, 3],
+  [V, "💎", "Lenda da velha", "Vença 20 partidas", velha.vitorias, 20],
+  [V, "🔁", "Não desiste", "Jogue 10 partidas contra o Marcossvlm", partidas, 10],
+  [V, "♾️", "Viciado em velha", "Jogue 50 partidas", partidas, 50],
+  [T, "😅", "Caiu na pegadinha", "Morra pela primeira vez no Troll", troll.totalMortes, 1],
+  [T, "🚪", "Achei a saída", "Passe a fase 1-1", troll.fases, 1],
+  [T, "🌱", "Confiança zero", "Passe o mundo 1", troll.fases, 5],
+  [T, "😈", "Desconfiado", "Passe o mundo 2", troll.fases, 10],
+  [T, "🧱", "Pedreiro", "Passe o mundo 5", troll.fases, 25],
+  [T, "🧠", "Ninguém me engana", "Passe o mundo 8", troll.fases, 40],
+  [T, "🏆", "Venci o diabo", "Passe todas as 50 fases", troll.fases, 50],
+  [T, "✨", "Sem cair nenhuma vez", "Passe um mundo inteiro sem morrer", troll.mundosLimpos, 1],
+  [T, "💀", "Cem tombos", "Morra 100 vezes", troll.totalMortes, 100],
+  [T, "🪦", "Não aprende", "Morra 500 vezes", troll.totalMortes, 500],
+  [N, "🕐", "Primeira hora", "Sobreviva até 1 AM no FNAF", horas, 1],
+  [N, "🔦", "Metade da noite", "Sobreviva até 3 AM", horas, 3],
+  [N, "🌅", "6 AM!", "Vença uma noite", fnaf.noites, 1],
+  [N, "🐻", "Dono do escritório", "Vença 3 noites", fnaf.noites, 3],
+  [N, "🛡️", "Vigia profissional", "Vença 10 noites", fnaf.noites, 10],
+  ["index.html", "💬", "Bom de papo", "Toque 10 vezes no bonequinho do tempo sem postar", site.bonequinho, 10],
+  ["index.html", "🙈", "Achei você", "Clique no bonequinho escondido", site.espiao, 1],
+  ["index.html", "🌗", "Dia e noite", "Troque o tema do site", site.tema, 1],
+  ["videos.html", "🎲", "Sortudo", "Use o Me surpreenda 3 vezes", site.surpresa, 3]
 ];
 const ganhas = CONQUISTAS.filter(c => c[4] >= c[5]).length;
 $("total").textContent = `Você ganhou ${ganhas} de ${CONQUISTAS.length}.`;

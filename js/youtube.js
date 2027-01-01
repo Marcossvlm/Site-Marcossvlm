@@ -104,6 +104,7 @@ function iniciarSemPostar(el, dataUltimo, img, balao){
   let faixa = null, i = 0, sumir = null;
   function falar(){
     if (!faixa || !faixa.falas || !faixa.falas.length) return;
+    contarNoSite("bonequinho");
     balao.textContent = faixa.falas[i++ % faixa.falas.length];
     balao.classList.add("ligado");
     clearTimeout(sumir); sumir = setTimeout(() => balao.classList.remove("ligado"), 3000);

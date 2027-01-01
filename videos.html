@@ -46,6 +46,7 @@
     if (videos.length){
       $("surpresa").disabled = false;
       $("surpresa").onclick = () => {
+        contarNoSite("surpresa");
         const v = videos[Math.floor(Math.random() * videos.length)];
         window.open("https://www.youtube.com/watch?v=" + v.id, "_blank", "noopener");
       };

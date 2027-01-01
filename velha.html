@@ -77,7 +77,7 @@ let timerBot = 0;
 const agendarBot = () => { clearTimeout(timerBot); timerBot = setTimeout(jogadaDoBot, 600); };
 
 // Placar contra o Marcossvlm
-const lerPlacar = () => Placar.ler("velha", { vitorias: 0, derrotas: 0, empates: 0 });
+const lerPlacar = () => Placar.ler("velha", { vitorias: 0, derrotas: 0, empates: 0, seq: 0, melhorSeq: 0 });
 function mostrarPlacar(){
   const p = lerPlacar(), el = $("placar");
   el.style.display = contraBot ? "" : "none";
@@ -87,6 +87,7 @@ function contarResultado(){   // chamada uma vez, logo depois da jogada que term
   if (!contraBot || !dados.fim) return;
   const p = lerPlacar();
   p[dados.fim === "empate" ? "empates" : dados.fim === minha ? "vitorias" : "derrotas"]++;
+  p.seq = dados.fim === minha ? p.seq + 1 : 0; p.melhorSeq = Math.max(p.melhorSeq, p.seq);
   Placar.salvar("velha", p); mostrarPlacar();
 }
 

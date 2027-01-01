@@ -18,6 +18,15 @@ let temaAtual = "escuro";
 try { if (localStorage.getItem("tema") === "claro") temaAtual = "claro"; } catch (e) {}
 aplicarTema(temaAtual);   // antes de montar a página, para não piscar
 
+/* ---------- CONTADORES PARA AS CONQUISTAS (só neste navegador) ---------- */
+function contarNoSite(chave){
+  try {
+    const d = JSON.parse(localStorage.getItem("placar-site") || "{}");
+    d[chave] = (d[chave] || 0) + 1;
+    localStorage.setItem("placar-site", JSON.stringify(d));
+  } catch (e) { /* sem espaço: o site continua */ }
+}
+
 /* ---------- PERSONAGEM ---------- */
 // Caminho da imagem número n (1 até total). Ex: personagem/marcossvlm3.png
 function caminhoPersonagem(n){
@@ -74,6 +83,7 @@ function montarLayout(){
   aplicarTema(temaAtual);
   document.getElementById("temaBtn").onclick = () => {
     temaAtual = temaAtual === "claro" ? "escuro" : "claro";
+    contarNoSite("tema");
     try { localStorage.setItem("tema", temaAtual); } catch (e) {}
     aplicarTema(temaAtual);
   };
@@ -85,6 +95,7 @@ function montarLayout(){
   const espiao = document.querySelector(".espiando");
   let balao = null, sumir = 0;
   espiao.onclick = () => {
+    contarNoSite("espiao");
     const f = C.escondido.frases;
     if (!balao){ balao = document.createElement("div"); balao.className = "balao"; document.body.appendChild(balao); }
     balao.textContent = f[Math.floor(Math.random() * f.length)];
