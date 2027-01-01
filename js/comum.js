@@ -50,6 +50,24 @@ function contarNoSite(chave){
   } catch (e) { /* sem espaço: o site continua */ }
 }
 
+/* ---------- COMBO: cliques rápidos nos bonecos ---------- */
+const COMBO_NOMES = [[100, "DEUS DO CLIQUE!"], [60, "DIVINO!"], [40, "INSANO!"], [25, "BRUTAL!"], [15, "SINISTRO!"], [8, "IRADO!"], [3, "BOA!"], [1, ""]];
+let comboN = 0, comboTimer = 0, comboEl = null;
+function darCombo(){
+  comboN++;
+  if (!comboEl){
+    comboEl = document.createElement("div");
+    comboEl.setAttribute("aria-hidden", "true");
+    document.body.appendChild(comboEl);
+  }
+  comboEl.className = "combo" + (comboN >= 40 ? " divino" : comboN >= 15 ? " forte" : "");
+  comboEl.innerHTML = `<b>COMBO ${comboN}x</b><span>${COMBO_NOMES.find(c => comboN >= c[0])[1]}</span><i></i>`;
+  void comboEl.offsetWidth;                       // reinicia a animação a cada clique
+  comboEl.classList.add("ligado", "bate");
+  clearTimeout(comboTimer);
+  comboTimer = setTimeout(() => { comboN = 0; comboEl.classList.remove("ligado"); }, 1600);   // parou de clicar: acabou o combo
+}
+
 /* ---------- PERSONAGEM ---------- */
 // Caminho da imagem número n (1 até total). Ex: personagem/marcossvlm3.png
 function caminhoPersonagem(n){
@@ -119,6 +137,7 @@ function montarLayout(){
   let balao = null, sumir = 0;
   espiao.onclick = () => {
     contarNoSite("espiao");
+    darCombo();
     const f = C.escondido.frases;
     // a cada 100 cliques (somando todas as visitas) ele entrega o código secreto
     let cliques = 0;
