@@ -81,6 +81,19 @@ addEventListener("keydown", e => {
   if (e.code === "KeyR" && !pausa) reiniciarFase();
 });
 addEventListener("keyup", e => teclas[e.code] = false);
+// Código secreto do trapaceiro: digitando com a página aberta, pula direto para a fase 50
+const CODIGO_PULO = "eujacompleteias50fases";
+let digitadoPulo = "";
+addEventListener("keydown", ev => {
+  if (ev.key.length !== 1) return;
+  digitadoPulo = (digitadoPulo + ev.key.toLowerCase()).slice(-CODIGO_PULO.length);
+  if (digitadoPulo !== CODIGO_PULO) return;
+  digitadoPulo = "";
+  clearTimeout(espera); espera = null; pausa = false; zerou = false;
+  soltarTudo(); mundoInteiro = false; iniciar(49);   // pulando não vale "mundo sem morrer"
+  dizer("Trapaceiro! 🃏");
+  contarNoSite("trapaceiro");
+});
 // Botões de toque (celular): mesmos comandos do teclado
 document.querySelectorAll("#touchTroll button").forEach(b => {
   const k = b.dataset.k;
@@ -176,6 +189,11 @@ function desenhar(){
   if (msg && agora < msgAte){
     g.font = "bold 22px 'Comic Neue', Arial"; g.textAlign = "center"; g.fillStyle = "#ffd24a";
     g.fillText(msg, W / 2, 80); g.textAlign = "left";
+  }
+  // rabisco escondido na fase 50
+  if (fase === 49){
+    g.save(); g.font = "bold 12px 'Comic Neue', Arial"; g.textAlign = "right"; g.fillStyle = "rgba(255,255,255,.4)";
+    g.fillText("eujacompleteias50fases", W - 16, 150); g.restore();
   }
   // o prêmio de quem termina a fase 100: um rabisco discreto no chão
   if (zerou){
