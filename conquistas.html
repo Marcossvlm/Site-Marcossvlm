@@ -9,6 +9,8 @@
 <link rel="apple-touch-icon" href="midia/apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap">
 <link rel="stylesheet" href="css/style.css">
+<meta name="description" content="Conquistas do Site do Marcossvlm: ganhe medalhas nos jogos e busque a platina.">
+<link rel="canonical" href="https://marcossvlm.github.io/Site-Marcossvlm/conquistas.html">
 </head>
 <body>
 <main>
@@ -18,7 +20,9 @@
   <img class="marcos flutua" data-n="2" style="height:150px">
 </div>
 <p class="sub" style="font-size:1rem">As medalhas ficam guardadas só neste navegador.</p>
+<div class="premio-platina" id="premio" hidden></div>
 <section class="grade" id="lista" style="margin-top:24px"></section>
+<div class="codigo-celular"><input type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Campo em branco"></div>
 <div class="coord"><a class="btn sec" href="jogos.html">⬅ Jogos</a></div>
 </main>
 <script src="js/config.js"></script>
@@ -36,6 +40,8 @@ CONQUISTAS.forEach(c => {
   $("lista").appendChild(a);
 });
 animarEntrada($("lista"));
+// o código da platina fica guardado aqui, só para quem completou tudo
+if (CONQUISTAS.some(c => c.id === "platina" && c.feito >= c.meta)){ $("premio").innerHTML = Conquistas.PREMIO; $("premio").hidden = false; }
 // voltando pelo botão "voltar", o navegador pode mostrar a página antiga: recarrega para atualizar os números
 addEventListener("pageshow", ev => { if (ev.persisted) location.reload(); });
 

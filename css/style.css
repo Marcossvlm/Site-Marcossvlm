@@ -286,3 +286,14 @@ html.vermelho #temaBtn{margin-left:0}
 .espiando:hover .com-mouse{opacity:1}
 .espiando:hover .parado{opacity:0;transition-delay:.45s}            /* só some depois que o de cima já cobriu tudo */
 .espiando:hover img{animation:pulinho .5s var(--suave-anim)}        /* o pulinho é das duas camadas juntas */
+
+/* ===== CAMPO DE CÓDIGO (só em tela de toque, onde não há teclado) ===== */
+.codigo-celular{display:none;max-width:260px;margin:22px auto 0}
+@media (pointer:coarse){.codigo-celular{display:block}}
+
+/* ===== PLATINA ===== */
+.platina{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.8)}
+.platina>div,.premio-platina{background:linear-gradient(145deg,#f4f8ff,#b9c7da);color:#0c1b33;border:3px solid #fff;border-radius:18px;padding:20px;text-align:center;box-shadow:0 0 34px rgba(190,215,255,.65)}
+.platina>div{max-width:430px;max-height:90vh;overflow:auto}
+.platina code,.premio-platina code{display:block;margin:12px 0;padding:10px;border-radius:10px;background:#0c1b33;color:#ffd24a;font-size:1.05rem;overflow-wrap:anywhere;user-select:all}
+.premio-platina{max-width:520px;margin:20px auto 0}

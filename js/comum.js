@@ -40,6 +40,21 @@ addEventListener("keydown", ev => {
 });
 addEventListener("pageshow", () => pintar(corSalva()));   // ao voltar com o botão do navegador
 
+/* ---------- CAMPO DE CÓDIGO NO CELULAR ----------
+   Celular não tem teclado solto: o que for escrito no campo em branco vale como se fosse digitado na página. */
+const CODIGOS_DE_TECLADO = [CODIGO_COR, "eujacompleteias50fases", "queroperdermeusave"];
+for (const tipo of ["keydown", "keyup"]) document.addEventListener(tipo, ev => {
+  if (ev.target.closest?.(".codigo-celular")) ev.stopPropagation();   // escrever no campo não mexe no jogo
+});
+document.addEventListener("input", ev => {
+  if (!ev.target.closest?.(".codigo-celular")) return;
+  const texto = ev.target.value.toLowerCase().replace(/\s/g, "");
+  const codigo = CODIGOS_DE_TECLADO.find(c => texto.endsWith(c));
+  if (!codigo) return;
+  ev.target.value = ""; ev.target.blur();
+  for (const key of codigo) dispatchEvent(new KeyboardEvent("keydown", { key }));
+});
+
 /* ---------- CONTADORES PARA AS CONQUISTAS (só neste navegador) ---------- */
 function contarNoSite(chave){
   try {

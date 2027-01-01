@@ -78,7 +78,20 @@ const Conquistas = (() => {
     const ganhas = pronta.filter(c => c.feito >= c.meta).length;
     pronta.push({ id: "c10", url: "conquistas.html", medalha: "🎖️", nome: "Colecionador", como: "Ganhe 10 conquistas", feito: ganhas, meta: 10 });
     pronta.push({ id: "c30", url: "conquistas.html", medalha: "🏅", nome: "Caçador de medalhas", como: "Ganhe 30 conquistas", feito: ganhas, meta: 30 });
+    // a última de todas: só com todas as outras
+    const outras = pronta.filter(c => c.feito >= c.meta).length;
+    pronta.push({ id: "platina", url: "conquistas.html", medalha: "💠", nome: "Platina", como: "Ganhe todas as outras conquistas", feito: outras, meta: pronta.length });
     return pronta;
+  }
+
+  /* ---------- prêmio da platina ---------- */
+  const PREMIO = `<h2>💠 PLATINA!</h2><p>Use este código no Counter Attack: <b>Loja &gt; Roupas &gt; Camisa Platina &gt; Tenho o código</b>. No PC, também dá para só digitar na loja ou no vestiário.</p><code>platineieagoraqueroganhar</code><p>Ele te dá <b>camisa exclusiva, luva exclusiva, mochila exclusiva e spray exclusivo</b> por ter ganhado a platina no Site do Marcossvlm.</p>`;
+  function festejarPlatina(){
+    const d = document.createElement("div");
+    d.className = "platina"; d.setAttribute("role", "dialog");
+    d.innerHTML = `<div>${PREMIO}<button class="btn" type="button" style="margin-top:14px">Fechar</button></div>`;
+    d.querySelector("button").onclick = () => d.remove();
+    document.body.appendChild(d);
   }
 
   /* ---------- aviso na tela (um de cada vez, some com fade) ---------- */
@@ -112,6 +125,7 @@ const Conquistas = (() => {
     guardar("conquistas-vistas", antes.concat(novas.map(c => c.id)));
     fila.push(...novas);
     if (!mostrando) proximo();
+    if (novas.some(c => c.id === "platina")) festejarPlatina();
   }
 
   // Apaga todo o progresso dos jogos e as medalhas (código secreto)
@@ -137,6 +151,6 @@ const Conquistas = (() => {
     setTimeout(verificar, 600);
   })();
 
-  return { lista, verificar, apagarTudo };
+  return { lista, verificar, apagarTudo, PREMIO };
 })();
 window.Conquistas = Conquistas;
