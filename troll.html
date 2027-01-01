@@ -15,6 +15,9 @@
 .touch-troll button{flex:1;height:70px;font-size:1.2rem;font-weight:bold;background:#fff;color:#000;border:3px solid #000;touch-action:none;user-select:none;-webkit-user-select:none}
 .touch-troll button.on{background:#ffd54a}
 @media (pointer:coarse){.touch-troll{display:flex}}
+.vitoria{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;padding:14px;text-align:center;border-radius:14px;background:rgba(0,0,0,.86);color:#fff;font-size:clamp(.9rem,3.4vw,1.3rem)}
+.vitoria[hidden]{display:none}
+.vitoria code{color:#ffd24a;font-size:clamp(.85rem,3vw,1.15rem);overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -22,7 +25,13 @@
 
 <h1 class="titulo" style="text-align:center">Troll 😈</h1>
 <p class="sub" style="text-align:center">100 fases de pegadinhas (depois da 50 fica cruel): o chão mente, o teto ataca e a porta foge. Use ← → e Espaço (R recomeça a fase).</p>
-<div style="max-width:640px;margin:18px auto"><canvas id="c" width="640" height="360" tabindex="0" style="width:100%;height:auto;border-radius:14px;outline:none"></canvas></div>
+<div style="max-width:640px;margin:18px auto;position:relative"><canvas id="c" width="640" height="360" tabindex="0" style="display:block;width:100%;height:auto;border-radius:14px;outline:none"></canvas>
+  <div class="vitoria" id="vitoria" hidden>
+    <p id="vitoriaTexto"></p>
+    <code id="vitoriaCodigo"></code>
+    <button class="btn" id="vitoriaBtn" type="button"></button>
+  </div>
+</div>
 <div class="touch-troll" id="touchTroll">
   <button data-k="ArrowLeft">◀ ESQUERDA</button>
   <button data-k="Space">PULAR</button>
@@ -89,7 +98,7 @@ addEventListener("keydown", ev => {
   digitadoPulo = (digitadoPulo + ev.key.toLowerCase()).slice(-CODIGO_PULO.length);
   if (digitadoPulo !== CODIGO_PULO) return;
   digitadoPulo = "";
-  clearTimeout(espera); espera = null; pausa = false; zerou = false;
+  clearTimeout(espera); espera = null; pausa = false; esconderVitoria();
   soltarTudo(); mundoInteiro = false; iniciar(49);   // pulando não vale "mundo sem morrer"
   dizer("Trapaceiro! 🃏");
   contarNoSite("trapaceiro");
@@ -126,7 +135,7 @@ function mostrarRecorde(){
   $("placar").textContent = `Recorde: ${rec.fases} de ${FASES.length} fases • Mortes no total: ${rec.totalMortes}` + (rec.mortesZerado === null ? "" : ` • zerou com ${rec.mortesZerado} mortes`);
 }
 
-let fase = 0, e, msg = "", msgAte = 0, pausa = false, espera = null, mortesNoMundo = 0, mundoInteiro = false, zerou = false;
+let fase = 0, e, msg = "", msgAte = 0, pausa = false, espera = null, mortesNoMundo = 0, mundoInteiro = false;
 
 function dizer(t, ms = 2200){ msg = t; msgAte = performance.now() + ms; }
 function reiniciarFase(){ e = TrollJogo.novo(fase); }
@@ -143,15 +152,28 @@ function morrer(causa){
   dizer(sorteia(MSG[causa]), 1400);
   depois(550, reiniciarFase);
 }
+// parabéns na fase 50 e na 100: o código só aparece depois de tocar na bandeira
+function mostrarVitoria(texto, codigo, botao, fn){
+  pausa = true; msg = ""; soltarTudo();
+  $("vitoriaTexto").textContent = texto; $("vitoriaCodigo").textContent = codigo; $("vitoriaBtn").textContent = botao;
+  $("vitoriaBtn").onclick = () => { esconderVitoria(); pausa = false; fn(); };
+  $("vitoria").hidden = false;
+}
+function esconderVitoria(){ $("vitoria").hidden = true; }
 function venceu(){
   rec.fases = Math.max(rec.fases, fase + 1);
   if (fase % 5 === 4 && mundoInteiro && mortesNoMundo === 0) rec.mundosLimpos++;
   if (fase === FASES.length - 1){
     rec.mortesZerado = rec.mortesZerado === null ? rec.mortes : Math.min(rec.mortesZerado, rec.mortes);
-    salvar(); mostrarRecorde(); pausa = true; zerou = true;
-    dizer("VOCÊ ZEROU! O diabo está chorando 😭", 999999); return;
+    salvar(); mostrarRecorde();
+    mostrarVitoria("VOCÊ ZEROU! O diabo está chorando 😭 Seu prêmio é um código secreto:", "queroperdermeusave", "Fechar", () => { pausa = true; dizer("Você zerou! 🏆", 999999); });
+    return;
   }
   salvar(); mostrarRecorde();
+  if (fase === 49){
+    mostrarVitoria("Parabéns, você completou as 50 fases! Agora se prepare para o pesadelo. Guarde este código:", "eujacompleteias50fases", "Começar o pesadelo 😈", () => iniciar(50));
+    return;
+  }
   dizer("Passou… por enquanto 😈", 900);
   depois(800, () => iniciar(fase + 1));
 }
@@ -190,16 +212,6 @@ function desenhar(){
     g.font = "bold 22px 'Comic Neue', Arial"; g.textAlign = "center"; g.fillStyle = "#ffd24a";
     g.fillText(msg, W / 2, 80); g.textAlign = "left";
   }
-  // rabisco escondido na fase 50
-  if (fase === 49){
-    g.save(); g.font = "bold 12px 'Comic Neue', Arial"; g.textAlign = "right"; g.fillStyle = "rgba(255,255,255,.4)";
-    g.fillText("eujacompleteias50fases", W - 16, 150); g.restore();
-  }
-  // o prêmio de quem termina a fase 100: um rabisco discreto no chão
-  if (zerou){
-    g.save(); g.font = "bold 12px 'Comic Neue', Arial"; g.textAlign = "right"; g.fillStyle = "rgba(255,255,255,.4)";
-    g.fillText("psst… queroperdermeusave", W - 16, 150); g.restore();
-  }
 }
 
 // Passo fixo de 60 por segundo: a velocidade não depende da taxa de quadros do monitor (120 Hz não acelera o jogo).
@@ -215,7 +227,7 @@ function frame(agora){
 $("reiniciar").onclick = () => {
   if (!confirm("Voltar para a fase 1-1 e zerar as mortes desta corrida?")) return;
   clearTimeout(espera); espera = null; pausa = false;
-  soltarTudo(); zerou = false; rec.mortes = 0; iniciar(0); mostrarRecorde();
+  soltarTudo(); esconderVitoria(); rec.mortes = 0; iniciar(0); mostrarRecorde();
 };
 iniciar(Math.min(Math.max(0, rec.atual), FASES.length - 1));   // continua de onde parou
 mostrarRecorde();
