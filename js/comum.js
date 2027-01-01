@@ -55,10 +55,11 @@ const COMBO_NOMES = [[100, "DEUS DO CLIQUE!"], [60, "DIVINO!"], [40, "INSANO!"],
 let comboN = 0, comboTimer = 0, comboEl = null;
 function darCombo(){
   comboN++;
+  const atual = comboN;
   clearTimeout(comboTimer);
   if (comboN < 2){   // um clique só não é combo: aparece a partir do segundo seguido
     comboTimer = setTimeout(() => { comboN = 0; }, 1600);
-    return;
+    return atual;
   }
   if (!comboEl){
     comboEl = document.createElement("div");
@@ -70,6 +71,7 @@ function darCombo(){
   void comboEl.offsetWidth;                       // reinicia a animação a cada clique
   comboEl.classList.add("ligado", "bate");
   comboTimer = setTimeout(() => { comboN = 0; comboEl.classList.remove("ligado"); }, 1600);   // parou de clicar: acabou o combo
+  return atual;
 }
 
 /* ---------- PERSONAGEM ---------- */
@@ -141,12 +143,12 @@ function montarLayout(){
   let balao = null, sumir = 0;
   espiao.onclick = () => {
     contarNoSite("espiao");
-    darCombo();
+    const combo = darCombo();
     const f = C.escondido.frases;
-    // a cada 100 cliques (somando todas as visitas) ele entrega o código secreto
+    // no combo 100x, ou a cada 100 cliques somando todas as visitas, ele entrega o código secreto
     let cliques = 0;
     try { cliques = JSON.parse(localStorage.getItem("placar-site") || "{}").espiao || 0; } catch (e) {}
-    const segredo = cliques > 0 && cliques % 100 === 0;
+    const segredo = combo % 100 === 0 || (cliques > 0 && cliques % 100 === 0);
     if (!balao){ balao = document.createElement("div"); balao.className = "balao"; document.body.appendChild(balao); }
     balao.textContent = segredo ? `OK OK, o código secreto é "${CODIGO_COR}". Agora me deixe em paz!` : f[Math.floor(Math.random() * f.length)];
     balao.style.overflowWrap = "anywhere";   // o código é uma palavra enorme
