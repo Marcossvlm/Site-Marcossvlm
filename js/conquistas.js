@@ -116,6 +116,7 @@ const Conquistas = (() => {
   // Apaga todo o progresso dos jogos e as medalhas (código secreto)
   function apagarTudo(){
     ["velha", "troll", "troll2", "fnaf", "xadrez", "site"].forEach(j => localStorage.removeItem("placar-" + j));
+    localStorage.removeItem("cor-site");   // o site volta ao azul
     guardar("conquistas-vistas", []);
     guardar("placar-site", { recomecou: 1 });
   }
@@ -129,6 +130,8 @@ const Conquistas = (() => {
     if (s.ultimoDia !== hoje){ s.ultimoDia = hoje; s.dias = (s.dias || 0) + 1; }
     const pagina = { "videos.html": "videos", "retrospectiva.html": "retrospectiva", "sem-postar.html": "semPostar", "counter-attack.html": "counter" }[location.pathname.split("/").pop()];
     if (pagina) s[pagina] = 1;
+    // quem já estava no vermelho antes de a medalha existir também ganha
+    if (localStorage.getItem("cor-site") === "vermelho" && !s.vermelho) s.vermelho = 1;
     guardar("placar-site", s);
     setTimeout(verificar, 600);
   })();

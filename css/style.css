@@ -269,3 +269,8 @@ html.vermelho[data-tema="claro"] .chat-linha.eu{color:var(--azul-escuro)}
 .combo.divino b{color:#ffe866;text-shadow:3px 3px 0 #7a1200,0 0 28px #ffb21a}
 @keyframes combo-bate{from{transform:scale(1.55) rotate(4deg)}to{transform:none}}
 @keyframes combo-tempo{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+/* botão de voltar ao azul: só existe no site vermelho, ao lado do botão de tema */
+#corBtn{display:none}
+html.vermelho #corBtn{display:block}
+html.vermelho #temaBtn{margin-left:0}

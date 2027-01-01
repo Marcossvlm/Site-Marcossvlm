@@ -119,6 +119,7 @@ function montarLayout(){
   document.body.insertAdjacentHTML("afterbegin", `
     <nav class="nav" id="nav">
       <a class="logo" href="index.html"><img class="marcos" data-n="2"> ${C.nomeDoSite}</a>
+      <button class="tema-btn" id="corBtn" type="button" title="Voltar para o azul" aria-label="Voltar para o azul">🔵</button>
       <button class="tema-btn" id="temaBtn" type="button"></button>
       <button class="menu-btn" id="menuBtn" aria-label="Abrir menu">☰</button>
       <ul id="menuLista">${links}</ul>
@@ -128,6 +129,11 @@ function montarLayout(){
     <button class="musica-btn" id="musicaBtn" title="Música">🔇</button>
     <img class="marcos espiando" data-n="6" title="Clica em mim 👋">`);
   aplicarTema(temaAtual);
+  // só aparece no site vermelho; depois de voltar ao azul, o vermelho só volta com o código
+  document.getElementById("corBtn").onclick = () => {
+    try { localStorage.setItem("cor-site", "azul"); } catch (e) {}
+    pintar(false);
+  };
   document.getElementById("temaBtn").onclick = () => {
     temaAtual = temaAtual === "claro" ? "escuro" : "claro";
     contarNoSite("tema");
