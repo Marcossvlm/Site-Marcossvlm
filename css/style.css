@@ -260,9 +260,9 @@ html.vermelho[data-tema="claro"] .chat-linha.eu{color:var(--azul-escuro)}
 .combo{position:fixed;left:4vw;top:96px;z-index:9000;pointer-events:none;text-align:left;transform:rotate(-7deg);opacity:0;transition:opacity .5s;
   font-family:'Comic Neue',Impact,sans-serif;font-style:italic;text-shadow:3px 3px 0 #000,-1px -1px 0 #000,0 0 18px rgba(255,120,0,.8)}
 .combo.ligado{opacity:1;transition:none}
-.combo b{display:block;font-size:clamp(2.4rem,9vw,4.6rem);line-height:1;color:#ffb21a}
-.combo span{display:block;font-size:clamp(1.2rem,4vw,1.9rem);color:#fff}
-.combo i{display:block;height:6px;margin-top:6px;border-radius:99px;background:#ffb21a;transform-origin:left}
+.combo b{display:block;font-size:clamp(1.4rem,4.5vw,2.1rem);line-height:1;color:#ffb21a}
+.combo span{display:block;font-size:1rem;color:#fff}
+.combo i{display:block;height:3px;margin-top:4px;border-radius:99px;background:#ffb21a;transform-origin:left}
 .combo.ligado i{animation:combo-tempo 1.6s linear forwards}
 .combo.bate b{animation:combo-bate .22s ease-out}
 .combo.forte b{color:#ff4a1c}

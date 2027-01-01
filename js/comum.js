@@ -51,10 +51,15 @@ function contarNoSite(chave){
 }
 
 /* ---------- COMBO: cliques rápidos nos bonecos ---------- */
-const COMBO_NOMES = [[100, "DEUS DO CLIQUE!"], [60, "DIVINO!"], [40, "INSANO!"], [25, "BRUTAL!"], [15, "SINISTRO!"], [8, "IRADO!"], [3, "BOA!"], [1, ""]];
+const COMBO_NOMES = [[100, "DEUS DO CLIQUE!"], [60, "DIVINO!"], [40, "INSANO!"], [25, "BRUTAL!"], [15, "SINISTRO!"], [8, "IRADO!"], [3, "BOA!"], [2, ""]];
 let comboN = 0, comboTimer = 0, comboEl = null;
 function darCombo(){
   comboN++;
+  clearTimeout(comboTimer);
+  if (comboN < 2){   // um clique só não é combo: aparece a partir do segundo seguido
+    comboTimer = setTimeout(() => { comboN = 0; }, 1600);
+    return;
+  }
   if (!comboEl){
     comboEl = document.createElement("div");
     comboEl.setAttribute("aria-hidden", "true");
@@ -64,7 +69,6 @@ function darCombo(){
   comboEl.innerHTML = `<b>COMBO ${comboN}x</b><span>${COMBO_NOMES.find(c => comboN >= c[0])[1]}</span><i></i>`;
   void comboEl.offsetWidth;                       // reinicia a animação a cada clique
   comboEl.classList.add("ligado", "bate");
-  clearTimeout(comboTimer);
   comboTimer = setTimeout(() => { comboN = 0; comboEl.classList.remove("ligado"); }, 1600);   // parou de clicar: acabou o combo
 }
 
