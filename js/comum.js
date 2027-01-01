@@ -127,7 +127,7 @@ function montarLayout(){
   document.body.insertAdjacentHTML("beforeend", `
     <footer>Site do ${C.nomeDoSite}</footer>
     <button class="musica-btn" id="musicaBtn" title="Música">🔇</button>
-    <img class="marcos espiando" data-n="1" title="Clica em mim 👋">`);
+    <div class="espiando" title="Clica em mim 👋"><img class="marcos com-mouse" data-n="6" alt=""><img class="marcos parado" data-n="1" alt=""></div>`);
   aplicarTema(temaAtual);
   // só aparece no site vermelho; depois de voltar ao azul, o vermelho só volta com o código
   document.getElementById("corBtn").onclick = () => {
@@ -147,9 +147,6 @@ function montarLayout(){
   // Clicar no bonequinho escondido: aparece uma frase aleatória num balão
   const espiao = document.querySelector(".espiando");
   let balao = null, sumir = 0;
-  // escondido ele é o marcossvlm1; com o mouse em cima vira o 6
-  espiao.addEventListener("mouseenter", () => trocarPersonagem(espiao, 6));
-  espiao.addEventListener("mouseleave", () => trocarPersonagem(espiao, 1));
   espiao.onclick = () => {
     contarNoSite("espiao");
     const combo = darCombo();
