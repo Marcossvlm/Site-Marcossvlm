@@ -13,7 +13,7 @@ const Conquistas = (() => {
     const t = ler("troll2", { fases: 0, totalMortes: 0, mundosLimpos: 0, mortesZerado: null });
     const f = ler("fnaf", { noites: 0, melhor: 0, mortes: 0 });
     const x = ler("xadrez", { partidas: 0, vitorias: 0, empates: 0, derrotas: 0 });
-    const s = ler("site", { bonequinho: 0, espiao: 0, tema: 0, surpresa: 0, dias: 0, recomecou: 0, videos: 0, retrospectiva: 0, semPostar: 0, counter: 0 });
+    const s = ler("site", { bonequinho: 0, espiao: 0, tema: 0, surpresa: 0, dias: 0, recomecou: 0, videos: 0, retrospectiva: 0, semPostar: 0, counter: 0, vermelho: 0 });
     const partidas = v.vitorias + v.derrotas + v.empates, horas = Math.floor(f.melhor / 45);
     const V = "velha.html", T = "troll.html", N = "fnaf.html", X = "xadrez.html", I = "index.html";
     const L = [
@@ -70,6 +70,7 @@ const Conquistas = (() => {
       ["s8", I, "🗺️", "Explorador", "Visite Vídeos, Retrospectiva, Tempo sem postar e Counter Attack", Math.min(1, s.videos) + Math.min(1, s.retrospectiva) + Math.min(1, s.semPostar) + Math.min(1, s.counter), 4],
       ["s9", I, "📅", "Voltou!", "Entre no site em 3 dias diferentes", s.dias, 3],
       ["s10", I, "❤️", "Fã de verdade", "Entre no site em 30 dias diferentes", s.dias, 30],
+      ["s12", I, "🟥", "Modo vermelho", "O azul não é a única cor… há quem saiba um segredo", s.vermelho, 1],
       ["s11", "conquistas.html", "🧨", "Recomeço", "Um segredo espera por quem termina a fase 100 do Troll…", s.recomecou, 1]
     ];
     const pronta = L.map(([id, url, medalha, nome, como, feito, meta]) => ({ id, url, medalha, nome, como, feito, meta }));

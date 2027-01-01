@@ -18,6 +18,28 @@ let temaAtual = "escuro";
 try { if (localStorage.getItem("tema") === "claro") temaAtual = "claro"; } catch (e) {}
 aplicarTema(temaAtual);   // antes de montar a página, para não piscar
 
+/* ---------- CÓDIGO SECRETO DA COR ----------
+   Digitando o código em qualquer página do site, o azul vira vermelho. Digitando de novo, volta. */
+const CODIGO_COR = "penseiqueacordovlmeravermelha";
+const pintar = vermelho => {
+  document.documentElement.classList.toggle("vermelho", vermelho);
+  document.dispatchEvent(new Event("cor-mudou"));
+};
+const corSalva = () => { try { return localStorage.getItem("cor-site") === "vermelho"; } catch (e) { return false; } };
+pintar(corSalva());
+let digitadoCor = "";
+addEventListener("keydown", ev => {
+  if (ev.key.length !== 1 || ev.target.closest?.("input, textarea, select")) return;   // escrevendo num campo não conta
+  digitadoCor = (digitadoCor + ev.key.toLowerCase()).slice(-CODIGO_COR.length);
+  if (digitadoCor !== CODIGO_COR) return;
+  digitadoCor = "";
+  const vermelho = !document.documentElement.classList.contains("vermelho");
+  try { localStorage.setItem("cor-site", vermelho ? "vermelho" : "azul"); } catch (e) {}
+  pintar(vermelho);
+  if (vermelho) contarNoSite("vermelho");
+});
+addEventListener("pageshow", () => pintar(corSalva()));   // ao voltar com o botão do navegador
+
 /* ---------- CONTADORES PARA AS CONQUISTAS (só neste navegador) ---------- */
 function contarNoSite(chave){
   try {
@@ -98,10 +120,16 @@ function montarLayout(){
   espiao.onclick = () => {
     contarNoSite("espiao");
     const f = C.escondido.frases;
+    // a cada 100 cliques (somando todas as visitas) ele entrega o código secreto
+    let cliques = 0;
+    try { cliques = JSON.parse(localStorage.getItem("placar-site") || "{}").espiao || 0; } catch (e) {}
+    const segredo = cliques > 0 && cliques % 100 === 0;
     if (!balao){ balao = document.createElement("div"); balao.className = "balao"; document.body.appendChild(balao); }
-    balao.textContent = f[Math.floor(Math.random() * f.length)];
+    balao.textContent = segredo ? `OK OK, o código secreto é "${CODIGO_COR}". Agora me deixe em paz!` : f[Math.floor(Math.random() * f.length)];
+    balao.style.overflowWrap = "anywhere";   // o código é uma palavra enorme
+    balao.style.maxWidth = segredo ? "min(380px, 90vw)" : "";   // balão largo para o código não quebrar
     balao.classList.add("ligado");
-    clearTimeout(sumir); sumir = setTimeout(() => balao.classList.remove("ligado"), 2600);
+    clearTimeout(sumir); sumir = setTimeout(() => balao.classList.remove("ligado"), segredo ? 12000 : 2600);   // o segredo fica mais tempo
   };
 
   // Barra some ao descer a página e volta ao subir

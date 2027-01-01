@@ -229,3 +229,29 @@ html[data-tema="claro"] .velha button.o{color:var(--azul)}
 .ca-titulo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .ca-titulo img{width:1.25em;height:1.25em}
 .ca-logo{width:1em;height:1em;vertical-align:-.14em}
+
+/* ===== SITE VERMELHO (código secreto) ===== */
+html.vermelho{--azul:#e01e2b;--azul-escuro:#8f0b16;--azul-claro:#ff6a72;--fundo:#1f0507;--suave:#f0c4c7;--texto:#fff4f4}
+html.vermelho body{background:linear-gradient(rgba(39,6,9,.76),rgba(39,6,9,.9)),linear-gradient(#c0101c,#c0101c),url(../midia/fundo.jpg) center/cover fixed;
+  background-blend-mode:normal,color,normal}
+html.vermelho .nav{box-shadow:0 6px 24px rgba(224,30,43,.4)}
+html.vermelho h1.titulo{text-shadow:0 4px 18px rgba(224,30,43,.7)}
+html.vermelho .card:hover{box-shadow:0 14px 34px rgba(224,30,43,.4)}
+html.vermelho .btn:hover{box-shadow:0 8px 22px rgba(224,30,43,.6)}
+html.vermelho .btn.sec{background:rgba(255,255,255,.14)}
+html.vermelho .musica-btn{box-shadow:0 6px 18px rgba(224,30,43,.6)}
+html.vermelho :is(input,textarea,select):focus{box-shadow:0 0 0 3px rgba(255,106,114,.35)}
+html.vermelho #chat .m{background:rgba(224,30,43,.3)}
+html.vermelho .chat-linha.eu{color:#ffb3b8}
+html.vermelho .canal{background:rgba(40,8,11,.86)}
+html.vermelho .casa.c{background:#ffe1e3}
+html.vermelho .casa.e{background:#c9505a}
+html.vermelho .casa.alvo::after{background:rgba(120,8,18,.6)}
+html.vermelho .casa.captura::after{border-color:rgba(60,0,6,.75)}
+html.vermelho .slider input[type=range]::-webkit-slider-thumb{box-shadow:0 4px 14px rgba(224,30,43,.7)}
+/* vermelho no modo claro */
+html.vermelho[data-tema="claro"]{--fundo:#fff0f0;--card:rgba(255,255,255,.84);--borda:rgba(140,10,25,.2);--texto:#36090d;--suave:#74434a;--destaque:#9a5b00}
+html.vermelho[data-tema="claro"] body{background:linear-gradient(rgba(255,238,238,.86),rgba(255,238,238,.94)),linear-gradient(#c0101c,#c0101c),url(../midia/fundo.jpg) center/cover fixed;background-blend-mode:normal,color,normal}
+html.vermelho[data-tema="claro"] .btn.sec{background:rgba(140,10,25,.14)}
+html.vermelho[data-tema="claro"] .canal{background:rgba(255,255,255,.94)}
+html.vermelho[data-tema="claro"] .chat-linha.eu{color:var(--azul-escuro)}

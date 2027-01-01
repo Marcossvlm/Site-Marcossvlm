@@ -42,8 +42,14 @@ const cv = $("c"), g = cv.getContext("2d"), { W, H, FASES } = TrollJogo;
 
 const FUNDO_CACHE = document.createElement("canvas");   // o gradiente é pintado uma única vez
 FUNDO_CACHE.width = W; FUNDO_CACHE.height = H;
-{ const fc = FUNDO_CACHE.getContext("2d"), grad = fc.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, "#1b2d5a"); grad.addColorStop(1, "#0a1020"); fc.fillStyle = grad; fc.fillRect(0, 0, W, H); }
+function pintarFundo(){   // azul, ou vermelho depois do código secreto
+  const fc = FUNDO_CACHE.getContext("2d"), grad = fc.createLinearGradient(0, 0, 0, H);
+  const v = document.documentElement.classList.contains("vermelho");
+  grad.addColorStop(0, v ? "#5a1b22" : "#1b2d5a"); grad.addColorStop(1, v ? "#200a0c" : "#0a1020");
+  fc.fillStyle = grad; fc.fillRect(0, 0, W, H);
+}
+pintarFundo();
+document.addEventListener("cor-mudou", pintarFundo);
 
 const SPR = {};
 ["jogador", "bandeira", "espinho", "armadilha", "chao", "chao-oculto"].forEach(n => {
