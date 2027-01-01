@@ -204,3 +204,9 @@ html[data-tema="claro"] .velha button.o{color:var(--azul)}
   .fala-humor{right:0;top:auto;bottom:calc(100% + 10px);max-width:min(240px,72vw);transform:none}
   .fala-humor::after{right:34px;top:auto;bottom:-8px;margin:0;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
 }
+
+/* miniatura do card "Último vídeo": ao lado do título, para o card não ficar alto */
+.ultimo-linha{display:flex;gap:10px;align-items:center;margin-top:8px}
+.thumb-ultimo{display:block;width:45%;flex:none;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
+.thumb-ultimo[hidden]{display:none}
+#ultimoTitulo{min-width:0;font-size:.95rem;word-break:break-word;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
