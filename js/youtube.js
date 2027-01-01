@@ -80,13 +80,26 @@ function diasDesde(data){
 
 // Contador de quanto tempo faz que não posta (atualiza a cada segundo).
 // Se "img" for dado, o bonequinho troca conforme os dias (config.tempoSemPostar).
-function iniciarSemPostar(el, dataUltimo, img){
+function iniciarSemPostar(el, dataUltimo, img, balao){
+  // Falas do bonequinho: só aparecem quando tocam nele e somem depois de 3 segundos
+  let faixa = null, i = 0, sumir = null;
+  function falar(){
+    if (!faixa || !faixa.falas || !faixa.falas.length) return;
+    balao.textContent = faixa.falas[i++ % faixa.falas.length];
+    balao.classList.add("ligado");
+    clearTimeout(sumir); sumir = setTimeout(() => balao.classList.remove("ligado"), 3000);
+  }
+  if (img && balao) (img.closest("button") || img).onclick = falar;
   function tick(){
     let min = Math.max(0, Math.floor((Date.now() - new Date(dataUltimo)) / 60000));
     const dias = Math.floor(min / 1440); min -= dias * 1440;
     const horas = Math.floor(min / 60); min -= horas * 60;
     el.innerHTML = `<div><b>${dias}</b><span>dias</span></div><div><b>${horas}</b><span>horas</span></div><div><b>${min}</b><span>minutos</span></div>`;
     if (img) trocarPersonagem(img, personagemDoTempo(dias));
+    const atual = C.tempoSemPostar.find(f => dias <= f.ate);
+    if (atual && atual !== faixa){   // mudou de foto: as falas mudam junto
+      faixa = atual; i = Math.floor(Math.random() * ((atual.falas || []).length || 1));
+    }
   }
   tick(); setInterval(tick, 1000);
 }

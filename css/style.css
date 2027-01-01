@@ -69,7 +69,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--azul-claro);box-shado
 /* ===== HERO / CONTADORES ===== */
 .hero{display:grid;grid-template-columns:1.3fr 1fr;gap:30px;align-items:center;min-height:62vh}
 .hero .marcos{height:min(420px,50vh);justify-self:center}
-.contadores{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:26px}
+.contadores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px;margin-top:26px}
+.contadores .largo{grid-column:1/-1;order:-1}   /* tempo sem postar: linha inteira, no topo */
 .numero{font-size:clamp(2rem,5vw,3rem);color:var(--destaque);font-variant-numeric:tabular-nums}
 .rotulo{color:var(--suave)}
 .tempo{display:flex;gap:10px}.tempo div{text-align:center;min-width:64px}.tempo b{display:block;font-size:2.2rem;color:var(--destaque);font-variant-numeric:tabular-nums}.tempo span{font-size:.85rem;color:var(--suave)}
@@ -192,3 +193,14 @@ html[data-tema="claro"] .velha button.o{color:var(--azul)}
 .galeria figure{padding:0;overflow:hidden;margin:0}
 .galeria img{display:block;width:100%;height:auto;cursor:zoom-in}
 .galeria figcaption{padding:12px 14px;color:var(--suave)}
+
+/* ===== FALA DO BONEQUINHO DO TEMPO SEM POSTAR ===== */
+.humor-caixa{position:relative;margin-left:auto}
+.humor-btn{display:block;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.fala-humor{position:absolute;right:calc(100% + 14px);top:50%;width:max-content;max-width:min(360px,44vw);padding:12px 16px;border-radius:16px;background:#fff;color:#071427;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.3);pointer-events:none;opacity:0;visibility:hidden;transform:translateY(-50%);transition:opacity .6s,visibility .6s}
+.fala-humor.ligado{opacity:1;visibility:visible;transition:opacity .2s}
+.fala-humor::after{content:"";position:absolute;right:-8px;top:50%;margin-top:-8px;border:8px solid transparent;border-right:0;border-left-color:#fff}
+@media(max-width:600px){
+  .fala-humor{right:0;top:auto;bottom:calc(100% + 10px);max-width:min(240px,72vw);transform:none}
+  .fala-humor::after{right:34px;top:auto;bottom:-8px;margin:0;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
+}

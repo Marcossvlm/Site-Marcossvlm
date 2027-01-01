@@ -24,7 +24,7 @@
 
 <section class="contadores">
   <div class="card revelar"><div class="rotulo">Inscritos agora (ao vivo)</div><div class="numero" id="inscritos">...</div></div>
-  <div class="card revelar"><div class="rotulo">Tempo sem postar vídeo</div><div class="linha" style="flex-wrap:nowrap"><div class="tempo" id="semPostar"><div><b>–</b><span>dias</span></div></div><img class="marcos" id="humor" data-n="2" style="height:84px;margin-left:auto"></div></div>
+  <div class="card largo revelar"><div class="rotulo">Tempo sem postar vídeo</div><div class="linha" style="justify-content:space-between"><div class="tempo" id="semPostar"><div><b>–</b><span>dias</span></div></div><div class="humor-caixa"><div class="fala-humor" id="falaHumor" aria-live="polite"></div><button type="button" class="humor-btn" aria-label="Falar com o bonequinho" title="Toque em mim"><img class="marcos" id="humor" data-n="2" style="height:84px"></button></div></div></div>
   <div class="card revelar"><div class="rotulo">Próximo vídeo</div><div class="numero" id="proximo" style="font-size:1.7rem"></div><div class="rotulo" id="proximoTexto"></div></div>
   <a class="card revelar" id="ultimo" target="_blank" rel="noopener"><div class="rotulo">Último vídeo</div><div id="ultimoTitulo">carregando...</div></a>
 </section>
@@ -57,7 +57,7 @@ iniciarInscritos($("inscritos"));
     const canal = await ytCanal();
     const v = (await ytVideos(canal.uploads))[0];
     if (!v){ $("ultimoTitulo").textContent = "Nenhum vídeo ainda"; return; }   // canal sem vídeos
-    iniciarSemPostar($("semPostar"), v.data, $("humor"));   // o bonequinho troca conforme os dias
+    iniciarSemPostar($("semPostar"), v.data, $("humor"), $("falaHumor"));   // o bonequinho troca conforme os dias
     $("ultimo").href = "https://www.youtube.com/watch?v=" + v.id;
     $("ultimoTitulo").textContent = v.titulo;
   } catch (e) { console.warn(e); $("ultimoTitulo").textContent = "Não consegui carregar 😵"; }

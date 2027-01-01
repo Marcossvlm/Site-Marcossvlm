@@ -87,14 +87,50 @@ window.CONFIG = {
   },
 
   /* --- BONEQUINHO DO TEMPO SEM POSTAR (página inicial) -----------------
-     Quantos dias sem postar -> qual personagem aparece. "ate" é o último dia
+     Quantos dias sem postar -> qual personagem aparece e o que ele fala
+     ("falas": escreva quantas quiser, entre aspas e com vírgula). "ate" é o último dia
      da faixa. A última faixa (ate: Infinity) vale para 24 dias em diante. */
   tempoSemPostar: [
-    { ate: 5, personagem: 2 },
-    { ate: 7, personagem: 1 },
-    { ate: 15, personagem: 4 },
-    { ate: 23, personagem: 3 },
-    { ate: Infinity, personagem: 5 }
+    { ate: 5, personagem: 2, falas: [
+        "Vídeo fresquinho no canal! Já viu?",
+        "Tô on! Essa semana eu tô voando. 🚀",
+        "Corre lá assistir, ainda tá quentinho!",
+        "Deixa o like que eu posto mais rápido, hein! 👍",
+        "Olha só quem postou! Fui eu mesmo. 😎",
+        "Comenta lá o que você quer no próximo!"
+    ] },
+    { ate: 7, personagem: 1, falas: [
+        "Faz uns diazinhos, mas tá tudo sob controle.",
+        "Já tô pensando no próximo vídeo… 🤔",
+        "Calma, uma semana nem conta!",
+        "Enquanto isso, que tal jogar alguma coisa aqui no site?",
+        "Ideia eu tenho, só falta apertar o REC.",
+        "Reassiste o último, vai que você perdeu alguma coisa. 😉"
+    ] },
+    { ate: 15, personagem: 4, falas: [
+        "Hmpf… não me olha assim.",
+        "Eu sei que faz tempo, tá bom?",
+        "Não é preguiça, é… descanso estratégico.",
+        "Pergunta do vídeo de novo pra ver… vou fingir que nem ouvi. 🙄",
+        "Tô editando! (Não tô.)",
+        "Você também não fez o dever de casa, que eu sei."
+    ] },
+    { ate: 23, personagem: 3, falas: [
+        "EU JÁ FALEI QUE VOU POSTAR! 💢",
+        "Para de contar os dias!!",
+        "Quem ligou esse cronômetro?! Desliga isso!",
+        "Eu tô de FOLGA! Folga também é trabalho! 🏖️",
+        "Vai jogar o Counter Attack e me deixa quieto!",
+        "Mais um clique em mim e eu adio mais um dia!"
+    ] },
+    { ate: Infinity, personagem: 5, falas: [
+        "Eu abandonei vocês… 😭",
+        "Será que ainda lembram de mim?",
+        "A câmera tá até com poeira…",
+        "Volta, criatividade, eu prometo te tratar bem!",
+        "Não se desinscreve, por favor… 🥺",
+        "Um dia eu volto. Com o melhor vídeo do mundo. Eu acho."
+    ] }
   ],
 
   /* --- BONEQUINHO ESCONDIDO (canto de baixo) ----------------------------
