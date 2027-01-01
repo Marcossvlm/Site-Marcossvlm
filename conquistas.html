@@ -20,56 +20,34 @@
 <p class="sub" style="font-size:1rem">As medalhas ficam guardadas só neste navegador.</p>
 <section class="grade" id="lista" style="margin-top:24px"></section>
 <div class="coord"><a class="btn sec" href="jogos.html">⬅ Jogos</a></div>
+<div style="max-width:260px;margin:28px auto 0"><input id="codigo" placeholder="Código secreto" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Código secreto"></div>
 </main>
 <script src="js/config.js"></script>
 <script src="js/comum.js"></script>
-<script src="js/placar.js"></script>
+<script src="js/conquistas.js"></script>
 <script>
-const velha = Placar.ler("velha", { vitorias: 0, derrotas: 0, empates: 0, melhorSeq: 0 });
-const troll = Placar.ler("troll2", { fases: 0, totalMortes: 0, mundosLimpos: 0, mortesZerado: null });
-const fnaf = Placar.ler("fnaf", { noites: 0, melhor: 0 });
-const site = Placar.ler("site", { bonequinho: 0, espiao: 0, tema: 0, surpresa: 0 });
-const partidas = velha.vitorias + velha.derrotas + velha.empates;
-const horas = Math.floor(fnaf.melhor / 45);
-const V = "velha.html", T = "troll.html", N = "fnaf.html";
-// [página, medalha, nome, como ganhar, quanto já fez, quanto precisa]
-const CONQUISTAS = [
-  [V, "❌", "Primeira vitória", "Vença o Marcossvlm na velha", velha.vitorias, 1],
-  [V, "🤝", "Deu velha", "Empate uma partida contra o Marcossvlm", velha.empates, 1],
-  [V, "👑", "Rei da velha", "Vença 5 partidas", velha.vitorias, 5],
-  [V, "🔥", "Em chamas", "Vença 3 partidas seguidas", velha.melhorSeq, 3],
-  [V, "💎", "Lenda da velha", "Vença 20 partidas", velha.vitorias, 20],
-  [V, "🔁", "Não desiste", "Jogue 10 partidas contra o Marcossvlm", partidas, 10],
-  [V, "♾️", "Viciado em velha", "Jogue 50 partidas", partidas, 50],
-  [T, "😅", "Caiu na pegadinha", "Morra pela primeira vez no Troll", troll.totalMortes, 1],
-  [T, "🚪", "Achei a saída", "Passe a fase 1-1", troll.fases, 1],
-  [T, "🌱", "Confiança zero", "Passe o mundo 1", troll.fases, 5],
-  [T, "😈", "Desconfiado", "Passe o mundo 2", troll.fases, 10],
-  [T, "🧱", "Pedreiro", "Passe o mundo 5", troll.fases, 25],
-  [T, "🧠", "Ninguém me engana", "Passe o mundo 8", troll.fases, 40],
-  [T, "🏆", "Venci o diabo", "Passe todas as 50 fases", troll.fases, 50],
-  [T, "✨", "Sem cair nenhuma vez", "Passe um mundo inteiro sem morrer", troll.mundosLimpos, 1],
-  [T, "💀", "Cem tombos", "Morra 100 vezes", troll.totalMortes, 100],
-  [T, "🪦", "Não aprende", "Morra 500 vezes", troll.totalMortes, 500],
-  [N, "🕐", "Primeira hora", "Sobreviva até 1 AM no FNAF", horas, 1],
-  [N, "🔦", "Metade da noite", "Sobreviva até 3 AM", horas, 3],
-  [N, "🌅", "6 AM!", "Vença uma noite", fnaf.noites, 1],
-  [N, "🐻", "Dono do escritório", "Vença 3 noites", fnaf.noites, 3],
-  [N, "🛡️", "Vigia profissional", "Vença 10 noites", fnaf.noites, 10],
-  ["index.html", "💬", "Bom de papo", "Toque 10 vezes no bonequinho do tempo sem postar", site.bonequinho, 10],
-  ["index.html", "🙈", "Achei você", "Clique no bonequinho escondido", site.espiao, 1],
-  ["index.html", "🌗", "Dia e noite", "Troque o tema do site", site.tema, 1],
-  ["videos.html", "🎲", "Sortudo", "Use o Me surpreenda 3 vezes", site.surpresa, 3]
-];
-const ganhas = CONQUISTAS.filter(c => c[4] >= c[5]).length;
+const CONQUISTAS = Conquistas.lista();
+const ganhas = CONQUISTAS.filter(c => c.feito >= c.meta).length;
 $("total").textContent = `Você ganhou ${ganhas} de ${CONQUISTAS.length}.`;
-CONQUISTAS.forEach(([url, medalha, nome, como, feito, meta]) => {
+CONQUISTAS.forEach(c => {
+  const tem = c.feito >= c.meta;
   const a = document.createElement("a");
-  a.className = "card revelar conquista" + (feito >= meta ? " ganha" : ""); a.href = url;
-  a.innerHTML = `<div class="medalha">${feito >= meta ? medalha : "🔒"}</div><h2>${nome}</h2><p class="sub">${como}</p><p class="rotulo">${Math.min(feito, meta)} de ${meta}</p>`;
+  a.className = "card revelar conquista" + (tem ? " ganha" : ""); a.href = c.url;
+  a.innerHTML = `<div class="medalha">${tem ? c.medalha : "🔒"}</div><h2>${c.nome}</h2><p class="sub">${c.como}</p><p class="rotulo">${Math.min(c.feito, c.meta)} de ${c.meta}</p>`;
   $("lista").appendChild(a);
 });
 animarEntrada($("lista"));
+
+// Código secreto: digitando em qualquer lugar da página, ou no campo (para celular)
+const CODIGO = "queroperdermeusave";
+let digitado = "";
+function apagar(){ Conquistas.apagarTudo(); location.reload(); }
+addEventListener("keydown", ev => {
+  if (ev.target.id === "codigo" || ev.key.length !== 1) return;
+  digitado = (digitado + ev.key.toLowerCase()).slice(-CODIGO.length);
+  if (digitado === CODIGO) apagar();
+});
+$("codigo").addEventListener("input", ev => { if (ev.target.value.toLowerCase().replace(/\s/g, "") === CODIGO) apagar(); });
 </script>
 </body>
 </html>

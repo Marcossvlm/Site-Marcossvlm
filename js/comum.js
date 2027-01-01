@@ -24,6 +24,7 @@ function contarNoSite(chave){
     const d = JSON.parse(localStorage.getItem("placar-site") || "{}");
     d[chave] = (d[chave] || 0) + 1;
     localStorage.setItem("placar-site", JSON.stringify(d));
+    if (window.Conquistas) window.Conquistas.verificar();
   } catch (e) { /* sem espaço: o site continua */ }
 }
 

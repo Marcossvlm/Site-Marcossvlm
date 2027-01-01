@@ -1,0 +1,134 @@
+/* =====================================================================
+   CONQUISTAS: a lista de medalhas e o aviso que aparece na tela.
+   Tudo fica só neste navegador (localStorage). Carregado em todas as páginas.
+   ===================================================================== */
+const Conquistas = (() => {
+  const ler = (chave, padrao) => { try { return Object.assign({}, padrao, JSON.parse(localStorage.getItem("placar-" + chave) || "{}")); } catch (e) { return Object.assign({}, padrao); } };
+  const guardar = (chave, v) => { try { localStorage.setItem(chave, JSON.stringify(v)); } catch (e) {} };
+  const vistas = () => { try { return JSON.parse(localStorage.getItem("conquistas-vistas") || "null"); } catch (e) { return null; } };
+
+  // Devolve [{id, url, medalha, nome, como, feito, meta}]
+  function lista(){
+    const v = ler("velha", { vitorias: 0, derrotas: 0, empates: 0, melhorSeq: 0 });
+    const t = ler("troll2", { fases: 0, totalMortes: 0, mundosLimpos: 0, mortesZerado: null });
+    const f = ler("fnaf", { noites: 0, melhor: 0, mortes: 0 });
+    const x = ler("xadrez", { partidas: 0, vitorias: 0, empates: 0, derrotas: 0 });
+    const s = ler("site", { bonequinho: 0, espiao: 0, tema: 0, surpresa: 0, dias: 0, recomecou: 0, videos: 0, retrospectiva: 0, semPostar: 0, counter: 0 });
+    const partidas = v.vitorias + v.derrotas + v.empates, horas = Math.floor(f.melhor / 45);
+    const V = "velha.html", T = "troll.html", N = "fnaf.html", X = "xadrez.html", I = "index.html";
+    const L = [
+      ["v1", V, "❌", "Primeira vitória", "Vença o Marcossvlm na velha", v.vitorias, 1],
+      ["vE", V, "🤝", "Deu velha", "Empate uma partida contra o Marcossvlm", v.empates, 1],
+      ["vE10", V, "🕊️", "Paz e amor", "Empate 10 partidas", v.empates, 10],
+      ["vD", V, "🫠", "Acontece", "Perca uma partida na velha", v.derrotas, 1],
+      ["v5", V, "👑", "Rei da velha", "Vença 5 partidas", v.vitorias, 5],
+      ["v20", V, "💎", "Lenda da velha", "Vença 20 partidas", v.vitorias, 20],
+      ["vs3", V, "🔥", "Em chamas", "Vença 3 partidas seguidas", v.melhorSeq, 3],
+      ["vs7", V, "☄️", "Imparável", "Vença 7 partidas seguidas", v.melhorSeq, 7],
+      ["vp10", V, "🔁", "Não desiste", "Jogue 10 partidas contra o Marcossvlm", partidas, 10],
+      ["vp50", V, "♾️", "Viciado em velha", "Jogue 50 partidas", partidas, 50],
+
+      ["x1", X, "♟️", "Abertura", "Termine uma partida de xadrez contra o Marcos Ficher", x.partidas, 1],
+      ["xv1", X, "🎓", "Aluno virou mestre", "Dê xeque-mate no Marcos Ficher", x.vitorias, 1],
+      ["xv5", X, "🏰", "Grande mestre", "Vença o Marcos Ficher 5 vezes", x.vitorias, 5],
+      ["xe", X, "⚖️", "Ninguém passa", "Empate uma partida de xadrez", x.empates, 1],
+      ["xp10", X, "🧐", "Pensador", "Termine 10 partidas de xadrez", x.partidas, 10],
+
+      ["tm1", T, "😅", "Caiu na pegadinha", "Morra pela primeira vez no Troll", t.totalMortes, 1],
+      ["t1", T, "🚪", "Achei a saída", "Passe a fase 1-1", t.fases, 1],
+      ...[["🌱","Confiança zero"],["🌵","Pé de cacto"],["🧢","Cabeça dura"],["🌀","Porteiro"],["🧱","Pedreiro"],["🕶️","Olhos da mente"],["🙃","Canhoto"],["🦘","Canguru"],["🪨","Pés leves"]]
+        .map(([m, n], i) => ["tw" + (i + 1), T, m, n, `Passe o mundo ${i + 1} do Troll`, t.fases, (i + 1) * 5]),
+      ["t50", T, "🏆", "Venci o diabo", "Passe todas as 50 fases", t.fases, 50],
+      ["tl1", T, "✨", "Sem cair nenhuma vez", "Passe um mundo inteiro sem morrer", t.mundosLimpos, 1],
+      ["tl3", T, "🌟", "Vidente", "Passe 3 mundos sem morrer", t.mundosLimpos, 3],
+      ["tm50", T, "🩹", "Ralado", "Morra 50 vezes", t.totalMortes, 50],
+      ["tm100", T, "💀", "Cem tombos", "Morra 100 vezes", t.totalMortes, 100],
+      ["tm500", T, "🪦", "Não aprende", "Morra 500 vezes", t.totalMortes, 500],
+      ["tm1000", T, "👻", "Já é de casa", "Morra 1000 vezes", t.totalMortes, 1000],
+      ["tz", T, "🎯", "Profissional", "Zere o Troll com menos de 100 mortes", t.mortesZerado !== null && t.mortesZerado < 100 ? 1 : 0, 1],
+
+      ["f1", N, "🕐", "Primeira hora", "Sobreviva até 1 AM no FNAF", horas, 1],
+      ["f2", N, "🕑", "Ainda vivo", "Sobreviva até 2 AM", horas, 2],
+      ["f3", N, "🔦", "Metade da noite", "Sobreviva até 3 AM", horas, 3],
+      ["f5", N, "😰", "Quase lá", "Sobreviva até 5 AM", horas, 5],
+      ["fn1", N, "🌅", "6 AM!", "Vença uma noite", f.noites, 1],
+      ["fn3", N, "🐻", "Dono do escritório", "Vença 3 noites", f.noites, 3],
+      ["fn10", N, "🛡️", "Vigia profissional", "Vença 10 noites", f.noites, 10],
+      ["fm", N, "😱", "Que susto!", "Leve um susto no FNAF", f.mortes, 1],
+      ["fm10", N, "🫀", "Coração forte", "Leve 10 sustos", f.mortes, 10],
+
+      ["s1", I, "💬", "Bom de papo", "Toque 10 vezes no bonequinho do tempo sem postar", s.bonequinho, 10],
+      ["s2", I, "📣", "Deixa ele em paz", "Toque 50 vezes no bonequinho", s.bonequinho, 50],
+      ["s3", I, "🙈", "Achei você", "Clique no bonequinho escondido", s.espiao, 1],
+      ["s4", I, "🤹", "Cócegas", "Clique 20 vezes no bonequinho escondido", s.espiao, 20],
+      ["s5", I, "🌗", "Dia e noite", "Troque o tema do site", s.tema, 1],
+      ["s6", "videos.html", "🎲", "Sortudo", "Use o Me surpreenda 3 vezes", s.surpresa, 3],
+      ["s7", "videos.html", "🍿", "Maratona", "Use o Me surpreenda 20 vezes", s.surpresa, 20],
+      ["s8", I, "🗺️", "Explorador", "Visite Vídeos, Retrospectiva, Tempo sem postar e Counter Attack", Math.min(1, s.videos) + Math.min(1, s.retrospectiva) + Math.min(1, s.semPostar) + Math.min(1, s.counter), 4],
+      ["s9", I, "📅", "Voltou!", "Entre no site em 3 dias diferentes", s.dias, 3],
+      ["s10", I, "❤️", "Fã de verdade", "Entre no site em 30 dias diferentes", s.dias, 30],
+      ["s11", "conquistas.html", "🧨", "Recomeço", "Descubra como apagar tudo… e apague", s.recomecou, 1]
+    ];
+    const pronta = L.map(([id, url, medalha, nome, como, feito, meta]) => ({ id, url, medalha, nome, como, feito, meta }));
+    const ganhas = pronta.filter(c => c.feito >= c.meta).length;
+    pronta.push({ id: "c10", url: "conquistas.html", medalha: "🎖️", nome: "Colecionador", como: "Ganhe 10 conquistas", feito: ganhas, meta: 10 });
+    pronta.push({ id: "c30", url: "conquistas.html", medalha: "🏅", nome: "Caçador de medalhas", como: "Ganhe 30 conquistas", feito: ganhas, meta: 30 });
+    return pronta;
+  }
+
+  /* ---------- aviso na tela (um de cada vez, some com fade) ---------- */
+  const fila = [];
+  let mostrando = false;
+  function proximo(){
+    const c = fila.shift();
+    if (!c){ mostrando = false; return; }
+    mostrando = true;
+    const d = document.createElement("div");
+    d.className = "aviso-conquista"; d.setAttribute("role", "status");
+    d.style.cssText = "position:fixed;left:50%;top:78px;transform:translate(-50%,-12px);z-index:10000;display:flex;gap:12px;align-items:center;width:max-content;max-width:92vw;padding:12px 20px;border-radius:16px;background:#fff;color:#071427;border:3px solid #ffd24a;box-shadow:0 12px 30px rgba(0,0,0,.45);font:700 1rem 'Comic Neue',Arial,sans-serif;text-align:left;cursor:pointer;opacity:0;transition:opacity .6s,transform .4s";
+    const icone = document.createElement("span"); icone.style.fontSize = "2.2rem"; icone.textContent = c.medalha;
+    const texto = document.createElement("span");
+    texto.innerHTML = `<small style="color:#9a5b00">Conquista desbloqueada!</small><br><b style="font-size:1.2rem">${c.nome}</b>`;
+    d.append(icone, texto); document.body.appendChild(d);
+    const mostrar = () => { d.style.opacity = "1"; d.style.transform = "translate(-50%,0)"; };
+    void d.offsetWidth; mostrar();
+    let fim = false;
+    const sair = () => { if (fim) return; fim = true; d.style.opacity = "0"; setTimeout(() => { d.remove(); proximo(); }, 650); };
+    d.onclick = sair; setTimeout(sair, 3500);
+  }
+
+  // Compara com o que já foi avisado e mostra só as novas
+  function verificar(){
+    const ganhas = lista().filter(c => c.feito >= c.meta);
+    const antes = vistas();
+    if (antes === null){ guardar("conquistas-vistas", ganhas.map(c => c.id)); return; }   // primeira visita: não enche a tela
+    const novas = ganhas.filter(c => !antes.includes(c.id));
+    if (!novas.length) return;
+    guardar("conquistas-vistas", antes.concat(novas.map(c => c.id)));
+    fila.push(...novas);
+    if (!mostrando) proximo();
+  }
+
+  // Apaga todo o progresso dos jogos e as medalhas (código secreto)
+  function apagarTudo(){
+    ["velha", "troll", "troll2", "fnaf", "xadrez", "site"].forEach(j => localStorage.removeItem("placar-" + j));
+    guardar("conquistas-vistas", []);
+    guardar("placar-site", { recomecou: 1 });
+  }
+
+  // Conta dias diferentes de visita e as páginas já vistas
+  (function visita(){
+    const antes = vistas();
+    if (antes === null) verificar();
+    const s = ler("site", { dias: 0, ultimoDia: "" });
+    const hoje = new Date().toDateString();
+    if (s.ultimoDia !== hoje){ s.ultimoDia = hoje; s.dias = (s.dias || 0) + 1; }
+    const pagina = { "videos.html": "videos", "retrospectiva.html": "retrospectiva", "sem-postar.html": "semPostar", "counter-attack.html": "counter" }[location.pathname.split("/").pop()];
+    if (pagina) s[pagina] = 1;
+    guardar("placar-site", s);
+    setTimeout(verificar, 600);
+  })();
+
+  return { lista, verificar, apagarTudo };
+})();
+window.Conquistas = Conquistas;

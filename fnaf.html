@@ -325,7 +325,7 @@ function liberarAudio(){
 ["pointerdown", "keydown", "touchend"].forEach(ev => document.addEventListener(ev, liberarAudio, { capture: true, passive: true }));
 
 // Recorde neste navegador: noites vencidas e até que hora já sobreviveu
-const lerRecorde = () => Placar.ler("fnaf", { noites: 0, melhor: 0 });
+const lerRecorde = () => Placar.ler("fnaf", { noites: 0, melhor: 0, mortes: 0 });
 const horaDe = t => { const h = Math.min(6, Math.floor(t / (F.duracao / 6))); return (h === 0 ? 12 : h) + " AM"; };
 function mostrarRecorde(){
   const r = lerRecorde();
@@ -335,7 +335,7 @@ function mostrarRecorde(){
 }
 function salvarRecorde(venceuNoite){
   const r = lerRecorde();
-  if (venceuNoite) r.noites++;
+  if (venceuNoite) r.noites++; else r.mortes = (r.mortes || 0) + 1;
   r.melhor = Math.max(r.melhor, Math.min(E.t, F.duracao));
   Placar.salvar("fnaf", r); mostrarRecorde();
 }
@@ -813,5 +813,6 @@ function contarToque(ponto){
 addEventListener("blur", soltarTudo);
 document.addEventListener("visibilitychange", () => { if (document.hidden) soltarTudo(); });
 </script>
+<script src="js/conquistas.js"></script>
 </body>
 </html>

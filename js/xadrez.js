@@ -148,6 +148,7 @@ function escolherJogada(e, nivel){
 }
 
 /* ---------- TELA ---------- */
+let contado = null;
 let e, modo, minhaCor = "w", sel = null, alvos = [], ultima = null, sala = null, fim = null, ocupado = false;
 let p2p = null, conectado = false, chat = null;   // conexão online (quem é dono é brancas; quem entra é pretas)
 
@@ -173,6 +174,13 @@ function desenhar(){
   }
   fim = resultado(e);
   let t;
+  if (fim && modo === "solo" && contado !== e){   // cada partida terminada conta uma vez
+    contado = e;
+    const p = Placar.ler("xadrez", { partidas: 0, vitorias: 0, empates: 0, derrotas: 0 });
+    p.partidas++;
+    p[fim.tipo !== "mate" ? "empates" : fim.vencedor === minhaCor ? "vitorias" : "derrotas"]++;
+    Placar.salvar("xadrez", p);
+  }
   if (fim) t = fim.tipo === "mate" ? `♚ Xeque-mate! ${fim.vencedor === "w" ? "Brancas" : "Pretas"} venceram 🎉`
     : fim.tipo === "material" ? "Empate: não dá mais para dar xeque-mate 🤝"
     : "Empate por afogamento 🤝";

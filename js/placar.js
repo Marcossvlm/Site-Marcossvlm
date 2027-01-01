@@ -7,5 +7,6 @@ const Placar = {
   },
   salvar(jogo, dados){
     try { localStorage.setItem("placar-" + jogo, JSON.stringify(dados)); } catch (e) { /* sem espaço: o jogo continua */ }
+    if (window.Conquistas) window.Conquistas.verificar();
   }
 };
