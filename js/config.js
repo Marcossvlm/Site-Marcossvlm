@@ -157,11 +157,19 @@ window.CONFIG = {
 
   /* Menu de cima: [texto, página, páginas que ficam destacadas junto].
      "Jogos" é a página que lista os jogos; o xadrez fica dentro dela. */
+  /* Quadro "Novidades" do Início: a mais nova em cima */
+  novidades: [
+    "FNABH (o antigo FNAF) agora tem 5 noites, cada uma mais difícil.",
+    "Medalhas novas, inclusive do Counter Attack, e a platina.",
+    "Desafio do dia no Troll.",
+    "Dá para levar o progresso para outro aparelho pela página de Conquistas."
+  ],
+
   menu: [
     ["Início", "index.html"],
     ["Vídeos", "videos.html"],
     ["Retrospectiva", "retrospectiva.html"],
     ["Tempo sem postar", "sem-postar.html"],
-    ["Jogos", "jogos.html", ["xadrez.html", "troll.html", "fnaf.html", "velha.html", "futi.html", "counter-attack.html", "conquistas.html"]]
+    ["Jogos", "jogos.html", ["xadrez.html", "troll.html", "fnaf.html", "velha.html", "futi.html", "counter-attack.html", "conquistas.html", "estatisticas.html"]]
   ]
 };

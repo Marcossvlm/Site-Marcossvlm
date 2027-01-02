@@ -307,3 +307,13 @@ html.vermelho #temaBtn{margin-left:0}
 .progresso textarea{display:block;width:100%;min-height:80px;margin:10px 0;padding:10px;border-radius:12px;font:700 .85rem monospace;overflow-wrap:anywhere}
 .progresso [hidden]{display:none}
 #vitoriaCodigo:empty{display:none}   /* o desafio do dia não tem código para mostrar */
+
+/* ===== DICAS, NOVIDADES E ESTATÍSTICAS ===== */
+.conquista-caixa{display:flex;flex-direction:column;gap:8px}
+.conquista-caixa>.card{flex:1}
+.conquista-caixa .btn{align-self:center;font-size:.85rem;padding:6px 14px}
+.dica-conquista{text-align:center;font-size:.95rem;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.45);color:#fff}
+.dica-conquista[hidden]{display:none}
+.novidades ul{margin:10px 0 0;padding-left:20px;line-height:1.6}
+.numeros{list-style:none;padding:0;margin:10px 0 0}
+.numeros li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid rgba(127,140,165,.3)}

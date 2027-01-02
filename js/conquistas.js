@@ -3,6 +3,8 @@
    Tudo fica só neste navegador (localStorage). Carregado em todas as páginas.
    ===================================================================== */
 const Conquistas = (() => {
+  // dentro do Counter Attack esta lista só é lida: sem avisos por cima do jogo e sem contar visita
+  const SO_LER = !!window.CONQUISTAS_SO_LER;
   const ler = (chave, padrao) => { try { return Object.assign({}, padrao, JSON.parse(localStorage.getItem("placar-" + chave) || "{}")); } catch (e) { return Object.assign({}, padrao); } };
   const guardar = (chave, v) => { try { localStorage.setItem(chave, JSON.stringify(v)); } catch (e) {} };
   const vistas = () => { try { return JSON.parse(localStorage.getItem("conquistas-vistas") || "null"); } catch (e) { return null; } };
@@ -57,6 +59,9 @@ const Conquistas = (() => {
       ["fn1", N, "🌅", "6 AM!", "Vença uma noite", f.noites, 1],
       ["fn3", N, "🐻", "Dono do escritório", "Vença 3 noites", f.noites, 3],
       ["fn10", N, "🛡️", "Vigia profissional", "Vença 10 noites", f.noites, 10],
+      // a maior noite já vencida (quem liberou a 3 antes já tinha vencido a 2)
+      ...[["🌙","Fácil demais"],["🌘","Aquecimento"],["🌑","Difícil é pouco"],["🔥","Noite cruel"],["👹","Sobrevivi ao pesadelo"]]
+        .map(([m, n], i) => ["nv" + (i + 1), N, m, n, `Vença a noite ${i + 1} do FNABH`, Math.max(f.venceu || 0, (f.liberada || 1) - 1), i + 1]),
       ["fm", N, "😱", "Que susto!", "Leve um susto no FNABH", f.mortes, 1],
       ["fm10", N, "🫀", "Coração forte", "Leve 10 sustos", f.mortes, 10],
 
@@ -78,6 +83,18 @@ const Conquistas = (() => {
     const ganhas = pronta.filter(c => c.feito >= c.meta).length;
     pronta.push({ id: "c10", url: "conquistas.html", medalha: "🎖️", nome: "Colecionador", como: "Ganhe 10 conquistas", feito: ganhas, meta: 10 });
     pronta.push({ id: "c30", url: "conquistas.html", medalha: "🏅", nome: "Caçador de medalhas", como: "Ganhe 30 conquistas", feito: ganhas, meta: 30 });
+    // Counter Attack: números lidos do progresso que o próprio jogo guarda neste navegador
+    const ca = ler("counter", {});
+    const CA = "counter-attack.html";
+    [["ca1", "🎯", "Primeira missão", "Termine uma partida no Counter Attack", "matches", 1],
+     ["caw1", "🏆", "Contra-ataque", "Vença uma partida no Counter Attack", "wins", 1],
+     ["caw10", "🎖️", "Veterano de guerra", "Vença 10 partidas no Counter Attack", "wins", 10],
+     ["cak50", "💥", "Mira afiada", "Elimine 50 adversários no Counter Attack", "kills", 50],
+     ["cah10", "🤯", "Na cabeça", "Faça 10 tiros na cabeça no Counter Attack", "headshots", 10],
+     ["caf3", "🔪", "Chegou pertinho", "Elimine 3 adversários com a faca no Counter Attack", "knife_kills", 3],
+     ["cab5", "💣", "Especialista em bomba", "Plante ou desarme a bomba 5 vezes no Counter Attack", "bomba", 5]
+    ].forEach(([id, medalha, nome, como, campo, meta]) =>
+      pronta.push({ id, url: CA, medalha, nome, como, feito: Math.max(0, (ca[campo] || 0) - (ca["z_" + campo] || 0)), meta }));
     // a última de todas: só com todas as outras
     const outras = pronta.filter(c => c.feito >= c.meta).length;
     pronta.push({ id: "platina", url: "conquistas.html", medalha: "💠", nome: "Platina", como: "Ganhe todas as outras conquistas", feito: outras, meta: pronta.length });
@@ -117,6 +134,7 @@ const Conquistas = (() => {
 
   // Compara com o que já foi avisado e mostra só as novas
   function verificar(){
+    if (SO_LER) return;
     barra();
     const ganhas = lista().filter(c => c.feito >= c.meta);
     const antes = vistas();
@@ -130,7 +148,7 @@ const Conquistas = (() => {
   }
 
   /* ---------- levar o progresso para outro aparelho ---------- */
-  const JOGOS = ["velha", "troll", "troll2", "fnaf", "xadrez", "site", "desafio"];
+  const JOGOS = ["velha", "troll", "troll2", "fnaf", "xadrez", "site", "desafio", "counter"];
   const PREFIXO = "MV1-";
   function exportar(){
     const p = {};
@@ -165,14 +183,53 @@ const Conquistas = (() => {
 
   // Apaga todo o progresso dos jogos e as medalhas (código secreto)
   function apagarTudo(){
+    // o progresso do Counter Attack fica guardado no jogo: daqui para frente conta só o que for feito a mais
+    const ca = ler("counter", {}), base = {};
+    CAMPOS.forEach(c => { if (ca[c]) base[c] = base["z_" + c] = ca[c]; });
     JOGOS.forEach(j => localStorage.removeItem("placar-" + j));
     localStorage.removeItem("cor-site");   // o site volta ao azul
     guardar("conquistas-vistas", []);
     guardar("placar-site", { recomecou: 1 });
+    guardar("placar-counter", base);
+  }
+
+  /* ---------- progresso do Counter Attack ----------
+     O jogo (mesmo endereço do site) salva o perfil no navegador. Aqui só se LÊ, nunca se grava nele. */
+  const CAMPOS = ["matches", "wins", "kills", "headshots", "knife_kills", "bomba"];
+  function lerPerfilDoJogo(){
+    return new Promise(resolve => {
+      let q;
+      try { q = indexedDB.open("/userfs"); } catch (e) { return resolve(null); }
+      q.onupgradeneeded = () => q.transaction.abort();   // o jogo nunca rodou aqui: não cria nada
+      q.onerror = ev => { ev.preventDefault(); resolve(null); };
+      q.onsuccess = () => {
+        const db = q.result, fim = v => { db.close(); resolve(v); };
+        try {
+          const pedido = db.transaction("FILE_DATA").objectStore("FILE_DATA").get("/userfs/godot/app_userdata/Counter Attack/profile.json");
+          pedido.onerror = () => fim(null);
+          pedido.onsuccess = () => {
+            try { fim(JSON.parse(JSON.parse(new TextDecoder().decode(pedido.result.contents)).body)); } catch (e) { fim(null); }
+          };
+        } catch (e) { fim(null); }
+      };
+    });
+  }
+  async function atualizarCounter(){
+    const perfil = await lerPerfilDoJogo();
+    if (!perfil || !perfil.stats) return;
+    const st = perfil.stats, agora = Object.assign({}, st, { bomba: (st.plants || 0) + (st.defuses || 0) });
+    const ca = ler("counter", {});
+    let mudou = false;
+    CAMPOS.forEach(c => { const v = Math.floor(Number(agora[c]) || 0); if (v > (ca[c] || 0)){ ca[c] = v; mudou = true; } });
+    if (!mudou) return;
+    guardar("placar-counter", ca);
+    verificar();
+    document.dispatchEvent(new Event("conquistas-mudou"));
   }
 
   // Conta dias diferentes de visita e as páginas já vistas
   (function visita(){
+    if (SO_LER) return;
     const antes = vistas();
     if (antes === null) verificar();
     const s = ler("site", { dias: 0, ultimoDia: "" });
@@ -185,8 +242,10 @@ const Conquistas = (() => {
     guardar("placar-site", s);
     barra();
     setTimeout(verificar, 600);
+    setTimeout(atualizarCounter, 800);
+    addEventListener("pageshow", ev => { if (ev.persisted) atualizarCounter(); });
   })();
 
-  return { lista, verificar, apagarTudo, exportar, importar, PREMIO };
+  return { lista, verificar, apagarTudo, exportar, importar, PREMIO, sincronizar: atualizarCounter };
 })();
 window.Conquistas = Conquistas;

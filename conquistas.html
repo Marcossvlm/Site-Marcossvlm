@@ -36,25 +36,62 @@
   </div>
   <p class="sub" id="aviso" role="status" style="font-size:1rem"></p>
 </div>
-<div class="coord"><a class="btn sec" href="jogos.html">⬅ Jogos</a></div>
+<div class="coord"><a class="btn" href="estatisticas.html">📊 Minhas estatísticas</a> <a class="btn sec" href="jogos.html">⬅ Jogos</a></div>
 </main>
 <script src="js/config.js"></script>
 <script src="js/comum.js"></script>
 <script src="js/conquistas.js"></script>
 <script>
-const CONQUISTAS = Conquistas.lista();
-const ganhas = CONQUISTAS.filter(c => c.feito >= c.meta).length;
-$("total").textContent = `Você ganhou ${ganhas} de ${CONQUISTAS.length}.`;
-CONQUISTAS.forEach(c => {
-  const tem = c.feito >= c.meta;
-  const a = document.createElement("a");
-  a.className = "card revelar conquista" + (tem ? " ganha" : ""); a.href = c.url;
-  a.innerHTML = `<div class="medalha">${tem ? c.medalha : "🔒"}</div><h2>${c.nome}</h2><p class="sub">${c.como}</p><p class="rotulo">${Math.min(c.feito, c.meta)} de ${c.meta}</p>`;
-  $("lista").appendChild(a);
-});
-animarEntrada($("lista"));
-// o código da platina fica guardado aqui, só para quem completou tudo
-if (CONQUISTAS.some(c => c.id === "platina" && c.feito >= c.meta)){ $("premio").innerHTML = Conquistas.PREMIO; $("premio").hidden = false; }
+// "Como consigo?": primeiro pelo nome da medalha, depois pelo jogo
+const DICAS = {
+  t1: "Desconfie do chão e ande com calma até a bandeira.",
+  tz: "Decore cada armadilha antes de correr: as mortes somam nas 100 fases.",
+  s3: "Procure alguém espiando no canto da tela e toque nele.",
+  s8: "Abra as quatro páginas pelo menu e pela página de Jogos.",
+  s11: "Termine a fase 100 do Troll e leia com atenção a tela da bandeira.",
+  s12: "Toque sem parar no boneco escondido até ele se irritar e falar.",
+  s13: "Complete a fase 50: a tela da bandeira mostra o que digitar no Troll (no celular, no campo em branco).",
+  platina: "Complete todas as outras medalhas desta página."
+};
+const DICAS_JOGO = {
+  "velha.html": "Jogue contra o Marcossvlm: ele erra de vez em quando. Tente criar duas ameaças ao mesmo tempo.",
+  "xadrez.html": "Escolha o modo contra o Marcos Ficher e vá até o fim da partida. Comece pelo nível mais fácil.",
+  "troll.html": "Cada morte ensina onde está a armadilha. O jogo continua de onde você parou.",
+  "fnaf.html": "Apague a luz do escritório para recarregar a bateria, dê corda na caixa de música e não ignore a janela nem a porta.",
+  "videos.html": "Na página de Vídeos, use o botão Me surpreenda.",
+  "index.html": "Vale olhar o Início: toque no bonequinho, troque o tema e volte em dias diferentes.",
+  "counter-attack.html": "Jogue a versão do site neste mesmo navegador e termine a partida. Depois volte aqui.",
+  "conquistas.html": "Vá ganhando medalhas nos jogos: esta vem junto."
+};
+function desenharConquistas(){
+  const CONQUISTAS = Conquistas.lista();
+  const ganhas = CONQUISTAS.filter(c => c.feito >= c.meta).length;
+  $("total").textContent = `Você ganhou ${ganhas} de ${CONQUISTAS.length}.`;
+  $("lista").innerHTML = "";
+  CONQUISTAS.forEach(c => {
+    const tem = c.feito >= c.meta;
+    const a = document.createElement("a");
+    a.className = "card revelar conquista" + (tem ? " ganha" : ""); a.href = c.url;
+    a.innerHTML = `<div class="medalha">${tem ? c.medalha : "🔒"}</div><h2>${c.nome}</h2><p class="sub">${c.como}</p><p class="rotulo">${Math.min(c.feito, c.meta)} de ${c.meta}</p>`;
+    const caixa = document.createElement("div");
+    caixa.className = "conquista-caixa"; caixa.appendChild(a);
+    if (!tem){
+      const b = document.createElement("button"), p = document.createElement("p");
+      b.type = "button"; b.className = "btn sec"; b.textContent = "Como consigo?"; b.setAttribute("aria-expanded", "false");
+      p.className = "dica-conquista"; p.hidden = true; p.textContent = DICAS[c.id] || DICAS_JOGO[c.url] || c.como;
+      b.onclick = () => { p.hidden = !p.hidden; b.setAttribute("aria-expanded", String(!p.hidden)); };
+      caixa.append(b, p);
+    }
+    $("lista").appendChild(caixa);
+  });
+  animarEntrada($("lista"));
+  // o código da platina fica guardado aqui, só para quem completou tudo
+  if (CONQUISTAS.some(c => c.id === "platina" && c.feito >= c.meta)){ $("premio").innerHTML = Conquistas.PREMIO; $("premio").hidden = false; }
+}
+desenharConquistas();
+document.addEventListener("conquistas-mudou", desenharConquistas);
+// voltando pelo botão "voltar", o navegador pode mostrar a página antiga: recarrega para atualizar os números
+addEventListener("pageshow", ev => { if (ev.persisted) location.reload(); });
 // levar o progresso para outro aparelho
 $("copiar").onclick = async () => {
   const c = Conquistas.exportar(), campo = $("meuCodigo");

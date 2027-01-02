@@ -308,11 +308,11 @@ const DEFINICAO_BICHOS = [
    anda: tempo entre passos dos bichos (menor = mais rápido) • ataque: segundos até o susto • bateria: gasto
    falha: segundos até um sistema quebrar • caixa: quanto a caixa desce por segundo • segura: luz no bicho azul */
 const NOITES = [
-  { nome: "Fácil",     bichos: ["vermelho", "amarelo"],                    anda: 1.3,  ataque: 9, bateria: 0.75, falha: 75, caixa: 1.1, segura: 2 },
-  { nome: "Normal",    bichos: ["vermelho", "amarelo", "laranja"],         anda: 1.15, ataque: 8, bateria: 0.9,  falha: 55, caixa: 1.4, segura: 2 },
-  { nome: "Difícil",   bichos: ["vermelho", "amarelo", "laranja", "azul"], anda: 1,    ataque: 7, bateria: 1,    falha: 40, caixa: 1.6, segura: 2.5 },
-  { nome: "Cruel",     bichos: ["vermelho", "amarelo", "laranja", "azul"], anda: 0.85, ataque: 6, bateria: 1.15, falha: 32, caixa: 2,   segura: 2.5 },
-  { nome: "Pesadelo",  bichos: ["vermelho", "amarelo", "laranja", "azul"], anda: 0.72, ataque: 5, bateria: 1.3,  falha: 25, caixa: 2.3, segura: 3 }
+  { nome: "Fácil",     bichos: ["vermelho", "amarelo"],                    anda: 1.3,  ataque: 9, bateria: 0.75, falha: 75, caixa: 2.2, segura: 2 },
+  { nome: "Normal",    bichos: ["vermelho", "amarelo", "laranja"],         anda: 1.15, ataque: 8, bateria: 0.9,  falha: 55, caixa: 2.8, segura: 2 },
+  { nome: "Difícil",   bichos: ["vermelho", "amarelo", "laranja", "azul"], anda: 1,    ataque: 7, bateria: 1,    falha: 40, caixa: 3.4, segura: 2.5 },
+  { nome: "Cruel",     bichos: ["vermelho", "amarelo", "laranja", "azul"], anda: 0.85, ataque: 6, bateria: 1.15, falha: 32, caixa: 4,   segura: 2.5 },
+  { nome: "Pesadelo",  bichos: ["vermelho", "amarelo", "laranja", "azul"], anda: 0.72, ataque: 5, bateria: 1.3,  falha: 25, caixa: 4.8, segura: 3 }
 ];
 let noite = 1;
 const N = () => NOITES[noite - 1];
@@ -388,7 +388,7 @@ function mostrarRecorde(){
 }
 function salvarRecorde(venceuNoite){
   const r = lerRecorde();
-  if (venceuNoite){ r.noites++; r.liberada = Math.max(r.liberada, Math.min(NOITES.length, noite + 1)); } else r.mortes = (r.mortes || 0) + 1;
+  if (venceuNoite){ r.noites++; r.venceu = Math.max(r.venceu || 0, noite); r.liberada = Math.max(r.liberada, Math.min(NOITES.length, noite + 1)); } else r.mortes = (r.mortes || 0) + 1;
   r.melhor = Math.max(r.melhor, Math.min(E.t, F.duracao));
   Placar.salvar("fnaf", r); mostrarRecorde();
 }
@@ -499,6 +499,10 @@ function atualizar(dt){
 
   // CAIXA DE MÚSICA: sempre descendo, mas só se corda com a caixa aberta (câmeras)
   E.caixa = Math.max(0, E.caixa - N().caixa * dt);
+  // aviso em qualquer tela: uma vez quando está acabando e outra quando para
+  const alerta = E.caixa <= 0 ? 2 : E.caixa < 25 ? 1 : 0;
+  if (alerta > (E.alertaCaixa || 0)) aviso(alerta === 2 ? "🎵 A caixa parou! Dê corda AGORA!" : "🎵 A caixa de música está acabando!");
+  E.alertaCaixa = alerta;
   if (E.caixa <= 0){
     E.caixaVazia += dt;
     if (E.caixaVazia >= F.caixaSemCorda) { morrer("bolinha"); return; }

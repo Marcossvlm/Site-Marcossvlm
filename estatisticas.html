@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estatísticas • Marcossvlm</title>
+<link rel="icon" href="midia/favicon.ico?v=2" sizes="32x32">
+<link rel="icon" type="image/png" href="midia/favicon.png?v=2" sizes="192x192">
+<link rel="apple-touch-icon" href="midia/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<meta name="description" content="Suas estatísticas nos jogos do Site do Marcossvlm.">
+<link rel="canonical" href="https://marcossvlm.github.io/Site-Marcossvlm/estatisticas.html">
+</head>
+<body>
+<main>
+
+<h1 class="titulo">Estatísticas 📊</h1>
+<p class="sub" style="font-size:1rem">Os números do que você jogou neste navegador.</p>
+<section class="grade" id="numeros" style="margin-top:24px"></section>
+<div class="coord"><a class="btn" href="conquistas.html">🏅 Conquistas</a> <a class="btn sec" href="jogos.html">⬅ Jogos</a></div>
+</main>
+<script src="js/config.js"></script>
+<script src="js/comum.js"></script>
+<script src="js/placar.js"></script>
+<script src="js/conquistas.js"></script>
+<script>
+function desenharNumeros(){
+  const v = Placar.ler("velha", { vitorias: 0, derrotas: 0, empates: 0, melhorSeq: 0 });
+  const x = Placar.ler("xadrez", { partidas: 0, vitorias: 0, empates: 0, derrotas: 0 });
+  const t = Placar.ler("troll2", { fases: 0, totalMortes: 0, mundosLimpos: 0 });
+  const d = Placar.ler("desafio", { total: 0, melhor: 0 });
+  const f = Placar.ler("fnaf", { noites: 0, mortes: 0, venceu: 0, liberada: 1 });
+  const ca = Placar.ler("counter", {});
+  const s = Placar.ler("site", { dias: 0, bonequinho: 0, espiao: 0 });
+  const grupos = [
+    ["⭕ Jogo da velha", [["Vitórias", v.vitorias], ["Empates", v.empates], ["Derrotas", v.derrotas], ["Maior sequência", v.melhorSeq]]],
+    ["♟️ Xadrez", [["Partidas", x.partidas], ["Vitórias", x.vitorias], ["Empates", x.empates], ["Derrotas", x.derrotas]]],
+    ["😈 Troll", [["Fases vencidas", `${t.fases} de 100`], ["Mortes", t.totalMortes], ["Mundos sem morrer", t.mundosLimpos], ["Desafios do dia", d.total], ["Maior sequência de dias", d.melhor]]],
+    ["🐻 FNABH", [["Noites vencidas", f.noites], ["Maior noite vencida", Math.max(f.venceu || 0, f.liberada - 1)], ["Sustos", f.mortes]]],
+    ["🎯 Counter Attack", [["Partidas", ca.matches || 0], ["Vitórias", ca.wins || 0], ["Eliminações", ca.kills || 0], ["Tiros na cabeça", ca.headshots || 0], ["Com a faca", ca.knife_kills || 0], ["Bombas plantadas ou desarmadas", ca.bomba || 0]]],
+    ["🌐 Site", [["Dias de visita", s.dias], ["Toques no bonequinho", s.bonequinho], ["Toques no escondido", s.espiao]]]
+  ];
+  $("numeros").innerHTML = grupos.map(([nome, linhas]) => `<div class="card"><h2>${nome}</h2><ul class="numeros">${linhas.map(([r]) => `<li><span>${r}</span><b></b></li>`).join("")}</ul></div>`).join("");
+  // os valores entram como texto, nunca como HTML
+  const valores = grupos.flatMap(g => g[1].map(l => l[1]));
+  $("numeros").querySelectorAll("b").forEach((b, i) => b.textContent = valores[i]);
+}
+desenharNumeros();
+document.addEventListener("conquistas-mudou", desenharNumeros);
+addEventListener("pageshow", ev => { if (ev.persisted) location.reload(); });
+</script>
+</body>
+</html>

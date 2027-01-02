@@ -49,6 +49,8 @@
   <div class="grade" id="epocaLista"></div>
 </section>
 
+<section class="card novidades revelar" id="novidades" style="margin-top:40px" hidden><h2>🆕 Novidades</h2><ul></ul></section>
+
 <h2 style="margin-top:40px" class="revelar">Explore o site</h2>
 <section class="grade">
   <a class="card revelar" href="videos.html"><h2>🎬 Vídeos</h2><p class="sub">Todos os vídeos do canal.</p></a>
@@ -103,6 +105,9 @@ iniciarInscritos($("inscritos"), total => {
     }
   } catch (e) { console.warn(e); $("ultimoTitulo").textContent = "Não consegui carregar 😵"; }
 })();
+</script>
+<script>
+(C.novidades || []).forEach(t => { const li = document.createElement("li"); li.textContent = t; document.querySelector("#novidades ul").appendChild(li); $("novidades").hidden = false; });
 </script>
 <script src="js/conquistas.js"></script>
 </body>
