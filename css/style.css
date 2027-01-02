@@ -317,3 +317,23 @@ html.vermelho #temaBtn{margin-left:0}
 .novidades ul{margin:10px 0 0;padding-left:20px;line-height:1.6}
 .numeros{list-style:none;padding:0;margin:10px 0 0}
 .numeros li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid rgba(127,140,165,.3)}
+
+/* ===== RARIDADE, FILTRO E FESTA DE ANIVERSÁRIO ===== */
+.card.conquista.r-bronze{border:2px solid #c98a55}
+.card.conquista.r-prata{border:2px solid #cfd8e6}
+.card.conquista.r-ouro{border:3px solid #ffd24a}
+.card.conquista.r-evento{border:3px solid #ff7ac8}
+.selo{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:20px;font-size:.75rem;color:#071427;background:#c98a55}
+.selo.r-prata{background:#cfd8e6}.selo.r-ouro{background:#ffd24a}.selo.r-evento{background:#ff7ac8}.selo.r-platina{background:#eef4ff}
+.filtros{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}
+.filtros select{width:auto;min-width:220px;padding:10px 14px;border-radius:12px;font:700 1rem 'Comic Neue',Arial,sans-serif}
+html.festa body::before{content:"";position:fixed;left:0;right:0;top:0;height:6px;z-index:10001;background:linear-gradient(90deg,#ff5ca8,#ffd24a,#5be08a,#4aa8ff,#b77bff)}
+.faixa-festa{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:8000;width:max-content;max-width:92vw;padding:8px 18px;border-radius:24px;background:#ffd24a;color:#071427;font-weight:700;text-align:center;pointer-events:none}
+.confete{position:fixed;top:-40px;z-index:7999;pointer-events:none;font-size:1.4rem;animation:cair linear infinite}
+@keyframes cair{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.confete{display:none}}
+
+/* ===== FAN-ARTES ===== */
+.fanart{padding:14px;text-align:center;width:100%;max-width:420px;justify-self:center;margin:0}
+.fanart img{display:block;width:100%;height:auto;border-radius:12px;background:#fff}
+.fanart figcaption{margin-top:10px}

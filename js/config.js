@@ -62,7 +62,7 @@ window.CONFIG = {
 
   /* --- RETROSPECTIVA ---------------------------------------------------
      Coloque na pasta "retrospectiva" os arquivos banner2016.png, pfp2016.png,
-     banner2017.png, pfp2017.png ... até o último ano (2026 = versão atual).
+     banner2017.png, pfp2017.png ... até o último ano (2027 = versão atual).
      Se faltar algum, aparece um aviso no lugar (o site não quebra).
 
      ======== NOME, @ E INSCRITOS DE CADA ANO: EDITE AQUI ========
@@ -72,7 +72,7 @@ window.CONFIG = {
      mostra o número ao vivo do YouTube (anos passados mostram "como era").
      Ex.: 2019: { nome: "Os irmãos", arroba: "@osirmaos", inscritos: 19 },   */
   retrospectiva: {
-    pasta: "retrospectiva/", anoInicial: 2016, anoFinal: 2026, extensao: ".png",
+    pasta: "retrospectiva/", anoInicial: 2016, anoFinal: 2027, extensao: ".png",
     anos: {
       2016: { nome: "Os irmãos", arroba: "@osirmaos", inscritos: 7 },
       2017: { nome: "Os irmãos", arroba: "@osirmaos", inscritos: 10 },
@@ -84,9 +84,10 @@ window.CONFIG = {
       2023: { nome: "Marcoss0502", arroba: "@marcoss0502", inscritos: 100 },
       2024: { nome: "Marcoss0502", arroba: "@marcoss0502", inscritos: 140 },
       2025: { nome: "Marcoss0502", arroba: "@marcoss0502", inscritos: 174 },
-      /* 2026 é o ano atual: inscritos null = número ao vivo do YouTube.
-         Quando o ano acabar, troque null por 277. */
-      2026: { nome: "Marcosvlm", arroba: "@Marcossvlm", inscritos: null }
+      2026: { nome: "vlm", arroba: "@Marcossvlm", inscritos: 277 },
+      /* 2027 é o ano atual: inscritos null = número ao vivo do YouTube.
+         Quando o ano acabar, troque null pelo número e crie o ano seguinte. */
+      2027: { nome: "Marcosvlm", arroba: "@Marcossvlm", inscritos: null }
     }
   },
 
@@ -157,12 +158,20 @@ window.CONFIG = {
 
   /* Menu de cima: [texto, página, páginas que ficam destacadas junto].
      "Jogos" é a página que lista os jogos; o xadrez fica dentro dela. */
-  /* Quadro "Novidades" do Início: a mais nova em cima */
+  /* Quadro "Novidades" do Início: coloque a mais nova em cima. Só as 3 primeiras aparecem; as outras somem sozinhas. */
   novidades: [
+    "Página de fan-artes no ar, e as conquistas agora fazem um plim.",
+    "Medalhas de bronze, prata e ouro, com filtro na página de Conquistas.",
+    "Dia 20/09 tem festa de aniversário do canal, com medalha especial.",
     "FNABH (o antigo FNAF) agora tem 5 noites, cada uma mais difícil.",
     "Medalhas novas, inclusive do Counter Attack, e a platina.",
     "Desafio do dia no Troll.",
     "Dá para levar o progresso para outro aparelho pela página de Conquistas."
+  ],
+
+  /* Fan-artes: coloque a imagem em midia/fanarts/ e acrescente uma linha aqui */
+  fanarts: [
+    { arquivo: "midia/fanarts/bia-2022-10-23.webp", autor: "Bia", data: "23/10/2022" }
   ],
 
   menu: [

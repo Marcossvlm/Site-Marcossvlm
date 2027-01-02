@@ -10,6 +10,13 @@ const Conquistas = (() => {
   const vistas = () => { try { return JSON.parse(localStorage.getItem("conquistas-vistas") || "null"); } catch (e) { return null; } };
 
   // Devolve [{id, url, medalha, nome, como, feito, meta}]
+  // o canal nasceu em 20/09/2014
+  const ANIVERSARIO = { dia: 20, mes: 9, ano: 2014 };
+  const diaDeFesta = (d = new Date()) => d.getDate() === ANIVERSARIO.dia && d.getMonth() + 1 === ANIVERSARIO.mes;
+  // dificuldade de cada medalha (o que não está aqui é bronze)
+  const OURO = "v20 vs7 vp50 xv5 tz tl3 tm500 tm1000 t50 tw11 tw12 tw13 tw14 tw15 tw16 tw17 tw18 tw19 t100 nv4 nv5 fn10 s7 s10 caw10 cak50 cah10 c30".split(" ");
+  const PRATA = "v5 vE10 vs3 vp10 xv1 xp10 tw4 tw5 tw6 tw7 tw8 tw9 tl1 tm100 f3 f5 fn3 nv2 nv3 fm10 s2 s4 s11 s12 s13 c10 caw1 caf3 cab5".split(" ");
+
   function lista(){
     const v = ler("velha", { vitorias: 0, derrotas: 0, empates: 0, melhorSeq: 0 });
     const t = ler("troll2", { fases: 0, totalMortes: 0, mundosLimpos: 0, mortesZerado: null });
@@ -98,6 +105,9 @@ const Conquistas = (() => {
     // a última de todas: só com todas as outras
     const outras = pronta.filter(c => c.feito >= c.meta).length;
     pronta.push({ id: "platina", url: "conquistas.html", medalha: "💠", nome: "Platina", como: "Ganhe todas as outras conquistas", feito: outras, meta: pronta.length });
+    // evento de aniversário do canal: vem DEPOIS da platina, então não conta para ela
+    pronta.push({ id: "aniv", url: "index.html", medalha: "🎂", nome: "Parabéns, canal!", como: `Entre no site em ${String(ANIVERSARIO.dia).padStart(2, "0")}/${String(ANIVERSARIO.mes).padStart(2, "0")}, aniversário do canal (não conta para a platina)`, feito: s.aniv || 0, meta: 1 });
+    pronta.forEach(c => c.raridade = c.id === "platina" ? "platina" : c.id === "aniv" ? "evento" : OURO.includes(c.id) ? "ouro" : PRATA.includes(c.id) ? "prata" : "bronze");
     return pronta;
   }
 
@@ -109,6 +119,32 @@ const Conquistas = (() => {
     d.innerHTML = `<div>${PREMIO}<button class="btn" type="button" style="margin-top:14px">Fechar</button></div>`;
     d.querySelector("button").onclick = () => d.remove();
     document.body.appendChild(d);
+  }
+
+  /* ---------- som da medalha: um "plim" feito na hora, sem arquivo. Dá para desligar na página de Conquistas ---------- */
+  const somLigado = () => localStorage.getItem("som-conquista") !== "off";
+  let audio = null;
+  function prepararSom(){   // o navegador só libera som depois de um toque ou tecla
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx || SO_LER) return;
+    if (!audio) audio = new Ctx();
+    if (audio.state === "suspended") audio.resume().catch(() => {});
+  }
+  ["pointerdown", "keydown"].forEach(ev => addEventListener(ev, prepararSom, { capture: true, passive: true }));
+  function plim(){
+    if (!somLigado() || !audio || audio.state !== "running") return;
+    [[988, 0], [1319, .09]].forEach(([nota, quando]) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + quando;
+      o.type = "triangle"; o.frequency.value = nota;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.18, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .45);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .5);
+    });
+  }
+  function trocarSom(){
+    const ligar = !somLigado();
+    try { localStorage.setItem("som-conquista", ligar ? "on" : "off"); } catch (e) {}
+    if (ligar){ prepararSom(); setTimeout(plim, 60); }
+    return ligar;
   }
 
   /* ---------- aviso na tela (um de cada vez, some com fade) ---------- */
@@ -127,6 +163,7 @@ const Conquistas = (() => {
     d.append(icone, texto); document.body.appendChild(d);
     const mostrar = () => { d.style.opacity = "1"; d.style.transform = "translate(-50%,0)"; };
     void d.offsetWidth; mostrar();
+    plim();
     let fim = false;
     const sair = () => { if (fim) return; fim = true; d.style.opacity = "0"; setTimeout(() => { d.remove(); proximo(); }, 650); };
     d.onclick = sair; setTimeout(sair, 3500);
@@ -227,6 +264,36 @@ const Conquistas = (() => {
     document.dispatchEvent(new Event("conquistas-mudou"));
   }
 
+  /* ---------- festa de aniversário (só nas páginas com o visual do site). "?festa" no endereço mostra sem dar a medalha ---------- */
+  const CODIGO_FESTA = "felizaniversariovlm";
+  const temVisual = () => !SO_LER && !!document.querySelector('link[href^="css/style.css"]');   // o FNABH e o jogo não mudam
+  function festejar(texto){
+    let faixa = document.querySelector(".faixa-festa");
+    if (faixa){ faixa.textContent = texto; return; }   // a festa já está rolando
+    document.documentElement.classList.add("festa");
+    faixa = document.createElement("div");
+    faixa.className = "faixa-festa"; faixa.setAttribute("role", "status"); faixa.textContent = texto;
+    document.body.appendChild(faixa);
+    for (let i = 0; i < 60; i++){
+      const c = document.createElement("span");
+      c.className = "confete"; c.setAttribute("aria-hidden", "true");
+      c.textContent = ["🎉", "🎊", "✨", "🎈"][i % 4];
+      c.style.left = `${(i * 41) % 97}%`; c.style.animationDuration = `${5 + i % 6}s`; c.style.animationDelay = `-${(i * 13 % 60) / 10}s`;
+      document.body.appendChild(c);
+    }
+  }
+  if (temVisual() && (diaDeFesta() || /[?&]festa\b/.test(location.search))){
+    const anos = new Date().getFullYear() - ANIVERSARIO.ano;
+    festejar(`🎂 Hoje o canal faz ${anos} anos! Código secreto: ${CODIGO_FESTA}`);
+  }
+  // o código solta o confete em qualquer dia (no celular, vale escrever no campo em branco)
+  let digitadoFesta = "";
+  addEventListener("keydown", ev => {
+    if (!ev.key || ev.key.length !== 1 || ev.target.closest?.("input, textarea, select")) return;
+    digitadoFesta = (digitadoFesta + ev.key.toLowerCase()).slice(-CODIGO_FESTA.length);
+    if (digitadoFesta === CODIGO_FESTA && temVisual()) festejar("🎉 Feliz aniversário, Marcossvlm!");
+  });
+
   // Conta dias diferentes de visita e as páginas já vistas
   (function visita(){
     if (SO_LER) return;
@@ -234,6 +301,7 @@ const Conquistas = (() => {
     if (antes === null) verificar();
     const s = ler("site", { dias: 0, ultimoDia: "" });
     const hoje = new Date().toDateString();
+    if (diaDeFesta()) s.aniv = 1;
     if (s.ultimoDia !== hoje){ s.ultimoDia = hoje; s.dias = (s.dias || 0) + 1; }
     const pagina = { "videos.html": "videos", "retrospectiva.html": "retrospectiva", "sem-postar.html": "semPostar", "counter-attack.html": "counter" }[location.pathname.split("/").pop()];
     if (pagina) s[pagina] = 1;
@@ -246,6 +314,6 @@ const Conquistas = (() => {
     addEventListener("pageshow", ev => { if (ev.persisted) atualizarCounter(); });
   })();
 
-  return { lista, verificar, apagarTudo, exportar, importar, PREMIO, sincronizar: atualizarCounter };
+  return { lista, verificar, apagarTudo, exportar, importar, PREMIO, somLigado, trocarSom, sincronizar: atualizarCounter };
 })();
 window.Conquistas = Conquistas;

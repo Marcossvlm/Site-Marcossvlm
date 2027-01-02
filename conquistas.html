@@ -22,6 +22,12 @@
 <p class="sub" style="font-size:1rem">As medalhas ficam guardadas só neste navegador.</p>
 <a class="barra-platina" id="barraPlatina" href="conquistas.html"></a>
 <div class="premio-platina" id="premio" hidden></div>
+<div class="filtros">
+  <select id="filtroEstado" aria-label="Mostrar"><option value="">Todas</option><option value="faltam">Só as que faltam</option><option value="ganhas">Só as que ganhei</option></select>
+  <select id="filtroJogo" aria-label="Jogo"><option value="">Todos os jogos</option><option value="velha.html">Jogo da velha</option><option value="xadrez.html">Xadrez</option><option value="troll.html">Troll</option><option value="fnaf.html">FNABH</option><option value="counter-attack.html">Counter Attack</option><option value="outras">Site e outras</option></select>
+</div>
+<p class="sub" id="vazio" role="status" style="text-align:center" hidden>Nenhuma medalha neste filtro.</p>
+<div class="coord" style="margin-top:12px"><button class="btn sec" type="button" id="somConquista"></button></div>
 <section class="grade" id="lista" style="margin-top:24px"></section>
 <div class="codigo-celular"><input type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Campo em branco"></div>
 <div class="progresso">
@@ -50,6 +56,7 @@ const DICAS = {
   s8: "Abra as quatro páginas pelo menu e pela página de Jogos.",
   s11: "Termine a fase 100 do Troll e leia com atenção a tela da bandeira.",
   s12: "Toque sem parar no boneco escondido até ele se irritar e falar.",
+  aniv: "Marque no calendário: 20 de setembro.",
   s13: "Complete a fase 50: a tela da bandeira mostra o que digitar no Troll (no celular, no campo em branco).",
   platina: "Complete todas as outras medalhas desta página."
 };
@@ -68,11 +75,16 @@ function desenharConquistas(){
   const ganhas = CONQUISTAS.filter(c => c.feito >= c.meta).length;
   $("total").textContent = `Você ganhou ${ganhas} de ${CONQUISTAS.length}.`;
   $("lista").innerHTML = "";
-  CONQUISTAS.forEach(c => {
+  const estado = $("filtroEstado").value, jogo = $("filtroJogo").value;
+  const doJogo = ["velha.html", "xadrez.html", "troll.html", "fnaf.html", "counter-attack.html"];
+  const visiveis = CONQUISTAS.filter(c => (!estado || (c.feito >= c.meta) === (estado === "ganhas")) && (!jogo || (jogo === "outras" ? !doJogo.includes(c.url) : c.url === jogo)));
+  $("vazio").hidden = visiveis.length > 0;
+  const NOMES = { bronze: "Bronze", prata: "Prata", ouro: "Ouro", platina: "Platina", evento: "Evento" };
+  visiveis.forEach(c => {
     const tem = c.feito >= c.meta;
     const a = document.createElement("a");
-    a.className = "card revelar conquista" + (tem ? " ganha" : ""); a.href = c.url;
-    a.innerHTML = `<div class="medalha">${tem ? c.medalha : "🔒"}</div><h2>${c.nome}</h2><p class="sub">${c.como}</p><p class="rotulo">${Math.min(c.feito, c.meta)} de ${c.meta}</p>`;
+    a.className = "card revelar conquista" + (tem ? " ganha" : "") + " r-" + c.raridade; a.href = c.url;
+    a.innerHTML = `<div class="medalha">${tem ? c.medalha : "🔒"}</div><h2>${c.nome}</h2><p class="sub">${c.como}</p><p class="rotulo">${Math.min(c.feito, c.meta)} de ${c.meta}</p><span class="selo r-${c.raridade}">${NOMES[c.raridade]}</span>`;
     const caixa = document.createElement("div");
     caixa.className = "conquista-caixa"; caixa.appendChild(a);
     if (!tem){
@@ -88,7 +100,11 @@ function desenharConquistas(){
   // o código da platina fica guardado aqui, só para quem completou tudo
   if (CONQUISTAS.some(c => c.id === "platina" && c.feito >= c.meta)){ $("premio").innerHTML = Conquistas.PREMIO; $("premio").hidden = false; }
 }
+const rotuloSom = () => { $("somConquista").textContent = Conquistas.somLigado() ? "🔔 Som das conquistas: ligado" : "🔕 Som das conquistas: desligado"; };
+$("somConquista").onclick = () => { Conquistas.trocarSom(); rotuloSom(); };
+rotuloSom();
 desenharConquistas();
+$("filtroEstado").onchange = $("filtroJogo").onchange = desenharConquistas;
 document.addEventListener("conquistas-mudou", desenharConquistas);
 // voltando pelo botão "voltar", o navegador pode mostrar a página antiga: recarrega para atualizar os números
 addEventListener("pageshow", ev => { if (ev.persisted) location.reload(); });

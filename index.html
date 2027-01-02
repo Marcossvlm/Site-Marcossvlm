@@ -44,20 +44,24 @@
   <a class="card revelar" id="ultimo" target="_blank" rel="noopener"><div class="rotulo">Último vídeo</div><div class="ultimo-linha"><img id="ultimoThumb" class="thumb-ultimo" alt="" hidden><div id="ultimoTitulo">carregando...</div></div></a>
 </section>
 
+<h2 style="margin-top:40px" class="revelar">Explore o site</h2>
+<section class="grade">
+  <a class="card revelar" href="videos.html"><h2>🎬 Vídeos</h2><p class="sub">Todos os vídeos do canal.</p></a>
+  <a class="card revelar" href="retrospectiva.html"><h2>📅 Retrospectiva</h2><p class="sub">O canal de 2016 até 2027, com o tempo sem postar.</p></a>
+  <a class="card revelar" href="jogos.html"><h2>🎮 Jogos</h2><p class="sub">Xadrez, troll, FNABH e outros jogos.</p></a>
+  <a class="card revelar" href="fanarts.html"><h2>🎨 Fan-artes</h2><p class="sub">Desenhos feitos para o canal.</p></a>
+</section>
+
+<a class="barra-platina" id="barraPlatina" href="conquistas.html"></a>
+
+<!-- o que é secundário fica no fim -->
+<section class="card novidades revelar" id="novidades" style="margin-top:40px" hidden><h2>🆕 Novidades</h2><ul></ul></section>
+
 <section id="epoca" hidden>
   <h2 style="margin-top:40px">🕰️ Nesta época no canal</h2>
   <div class="grade" id="epocaLista"></div>
 </section>
 
-<section class="card novidades revelar" id="novidades" style="margin-top:40px" hidden><h2>🆕 Novidades</h2><ul></ul></section>
-
-<h2 style="margin-top:40px" class="revelar">Explore o site</h2>
-<section class="grade">
-  <a class="card revelar" href="videos.html"><h2>🎬 Vídeos</h2><p class="sub">Todos os vídeos do canal.</p></a>
-  <a class="card revelar" href="retrospectiva.html"><h2>📅 Retrospectiva</h2><p class="sub">O canal de 2016 até 2026, com o tempo sem postar.</p></a>
-  <a class="card revelar" href="jogos.html"><h2>🎮 Jogos</h2><p class="sub">Xadrez, troll, FNABH e outros jogos.</p></a>
-</section>
-<a class="barra-platina" id="barraPlatina" href="conquistas.html"></a>
 <div class="codigo-celular"><input type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Campo em branco"></div>
 </main>
 <script src="js/config.js"></script>
@@ -107,7 +111,7 @@ iniciarInscritos($("inscritos"), total => {
 })();
 </script>
 <script>
-(C.novidades || []).forEach(t => { const li = document.createElement("li"); li.textContent = t; document.querySelector("#novidades ul").appendChild(li); $("novidades").hidden = false; });
+(C.novidades || []).slice(0, 3).forEach(t => { const li = document.createElement("li"); li.textContent = t; document.querySelector("#novidades ul").appendChild(li); $("novidades").hidden = false; });
 </script>
 <script src="js/conquistas.js"></script>
 </body>

@@ -42,7 +42,7 @@ addEventListener("pageshow", () => pintar(corSalva()));   // ao voltar com o bot
 
 /* ---------- CAMPO DE CÓDIGO NO CELULAR ----------
    Celular não tem teclado solto: o que for escrito no campo em branco vale como se fosse digitado na página. */
-const CODIGOS_DE_TECLADO = [CODIGO_COR, "eujacompleteias50fases", "queroperdermeusave"];
+const CODIGOS_DE_TECLADO = [CODIGO_COR, "eujacompleteias50fases", "queroperdermeusave", "felizaniversariovlm"];
 for (const tipo of ["keydown", "keyup"]) document.addEventListener(tipo, ev => {
   if (ev.target.closest?.(".codigo-celular")) ev.stopPropagation();   // escrever no campo não mexe no jogo
 });

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fan-artes • Marcossvlm</title>
+<link rel="icon" href="midia/favicon.ico?v=2" sizes="32x32">
+<link rel="icon" type="image/png" href="midia/favicon.png?v=2" sizes="192x192">
+<link rel="apple-touch-icon" href="midia/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<meta name="description" content="Fan-artes do Site do Marcossvlm: desenhos feitos para o canal.">
+<link rel="canonical" href="https://marcossvlm.github.io/Site-Marcossvlm/fanarts.html">
+</head>
+<body>
+<main>
+
+<h1 class="titulo">Fan-artes 🎨</h1>
+<p class="sub" style="font-size:1rem">Desenhos feitos para o canal. Obrigado!</p>
+<section class="grade" id="artes" style="margin-top:24px"></section>
+<div class="coord"><a class="btn sec" href="index.html">⬅ Início</a></div>
+</main>
+<script src="js/config.js"></script>
+<script src="js/comum.js"></script>
+<script>
+(C.fanarts || []).forEach(a => {
+  const fig = document.createElement("figure"), img = document.createElement("img"), leg = document.createElement("figcaption");
+  fig.className = "card fanart";
+  img.src = a.arquivo; img.alt = `Fan-arte de ${a.autor}`; img.loading = "lazy";
+  leg.textContent = `Por ${a.autor} • ${a.data}`;
+  fig.append(img, leg); $("artes").appendChild(fig);
+});
+</script>
+<script src="js/conquistas.js"></script>
+</body>
+</html>
