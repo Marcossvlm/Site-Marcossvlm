@@ -20,9 +20,22 @@
   <img class="marcos flutua" data-n="2" style="height:150px">
 </div>
 <p class="sub" style="font-size:1rem">As medalhas ficam guardadas só neste navegador.</p>
+<a class="barra-platina" id="barraPlatina" href="conquistas.html"></a>
 <div class="premio-platina" id="premio" hidden></div>
 <section class="grade" id="lista" style="margin-top:24px"></section>
 <div class="codigo-celular"><input type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Campo em branco"></div>
+<div class="progresso">
+  <h2>Levar para outro aparelho</h2>
+  <p class="sub" style="font-size:1rem">Copie o seu código aqui e carregue no outro celular ou computador.</p>
+  <button class="btn" type="button" id="copiar">📋 Copiar meu código</button>
+  <button class="btn sec" type="button" id="abrirCarregar">📥 Carregar um código</button>
+  <textarea id="meuCodigo" readonly hidden aria-label="Seu código de progresso"></textarea>
+  <div id="carregar" hidden>
+    <textarea id="codigoNovo" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Cole o código de progresso" placeholder="Cole aqui o código (começa com MV1-)"></textarea>
+    <button class="btn" type="button" id="confirmar">Carregar</button>
+  </div>
+  <p class="sub" id="aviso" role="status" style="font-size:1rem"></p>
+</div>
 <div class="coord"><a class="btn sec" href="jogos.html">⬅ Jogos</a></div>
 </main>
 <script src="js/config.js"></script>
@@ -42,6 +55,25 @@ CONQUISTAS.forEach(c => {
 animarEntrada($("lista"));
 // o código da platina fica guardado aqui, só para quem completou tudo
 if (CONQUISTAS.some(c => c.id === "platina" && c.feito >= c.meta)){ $("premio").innerHTML = Conquistas.PREMIO; $("premio").hidden = false; }
+// levar o progresso para outro aparelho
+$("copiar").onclick = async () => {
+  const c = Conquistas.exportar(), campo = $("meuCodigo");
+  campo.value = c; campo.hidden = false; campo.select();
+  try { await navigator.clipboard.writeText(c); $("aviso").textContent = "Código copiado! Guarde e cole no outro aparelho."; }
+  catch (e) { $("aviso").textContent = "Selecione o código acima e copie."; }
+};
+$("abrirCarregar").onclick = () => { $("carregar").hidden = !$("carregar").hidden; };
+let certeza = false;
+$("codigoNovo").oninput = () => { certeza = false; $("confirmar").textContent = "Carregar"; $("aviso").textContent = ""; };
+$("confirmar").onclick = () => {
+  if (!certeza){   // carregar substitui tudo: pede um segundo clique
+    certeza = true; $("confirmar").textContent = "Sim, substituir meu progresso";
+    $("aviso").textContent = "Isso apaga o progresso deste aparelho e coloca o do código.";
+    return;
+  }
+  if (Conquistas.importar($("codigoNovo").value)) location.reload();
+  else { certeza = false; $("confirmar").textContent = "Carregar"; $("aviso").textContent = "Código inválido. Copie ele inteiro e tente de novo."; }
+};
 // voltando pelo botão "voltar", o navegador pode mostrar a página antiga: recarrega para atualizar os números
 addEventListener("pageshow", ev => { if (ev.persisted) location.reload(); });
 

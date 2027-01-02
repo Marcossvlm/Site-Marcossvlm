@@ -117,6 +117,7 @@ const Conquistas = (() => {
 
   // Compara com o que já foi avisado e mostra só as novas
   function verificar(){
+    barra();
     const ganhas = lista().filter(c => c.feito >= c.meta);
     const antes = vistas();
     if (antes === null){ guardar("conquistas-vistas", ganhas.map(c => c.id)); return; }   // primeira visita: não enche a tela
@@ -128,9 +129,43 @@ const Conquistas = (() => {
     if (novas.some(c => c.id === "platina")) festejarPlatina();
   }
 
+  /* ---------- levar o progresso para outro aparelho ---------- */
+  const JOGOS = ["velha", "troll", "troll2", "fnaf", "xadrez", "site", "desafio"];
+  const PREFIXO = "MV1-";
+  function exportar(){
+    const p = {};
+    JOGOS.forEach(j => { const v = localStorage.getItem("placar-" + j); if (v) p[j] = JSON.parse(v); });
+    return PREFIXO + btoa(JSON.stringify({ p, v: vistas() || [], c: localStorage.getItem("cor-site") === "vermelho" ? 1 : 0 }));
+  }
+  // Só aceita o formato que o próprio site gera. Devolve false se o código não for válido.
+  function importar(codigo){
+    let d;
+    try {
+      codigo = codigo.replace(/\s/g, "");
+      if (!codigo.startsWith(PREFIXO) || codigo.length > 20000) return false;
+      d = JSON.parse(atob(codigo.slice(PREFIXO.length)));
+    } catch (e) { return false; }
+    const objeto = o => o !== null && typeof o === "object" && !Array.isArray(o);
+    const simples = v => v === null || typeof v === "boolean" || (typeof v === "number" && isFinite(v) && v >= 0) || (typeof v === "string" && v.length <= 40 && /^[\w ]*$/.test(v));
+    if (!objeto(d) || !objeto(d.p) || !Array.isArray(d.v) || !d.v.every(id => typeof id === "string" && /^[a-z0-9]{1,12}$/.test(id))) return false;
+    if (!Object.entries(d.p).every(([j, o]) => JOGOS.includes(j) && objeto(o) && Object.values(o).every(simples))) return false;
+    JOGOS.forEach(j => d.p[j] ? guardar("placar-" + j, d.p[j]) : localStorage.removeItem("placar-" + j));
+    guardar("conquistas-vistas", d.v);
+    try { localStorage.setItem("cor-site", d.c ? "vermelho" : "azul"); } catch (e) {}
+    return true;
+  }
+
+  /* ---------- barra "faltam X para a platina" (páginas com #barraPlatina) ---------- */
+  function barra(){
+    const el = document.getElementById("barraPlatina");
+    if (!el) return;
+    const pl = lista().find(c => c.id === "platina"), faltam = pl.meta - pl.feito;
+    el.innerHTML = `<b>${faltam > 0 ? `💠 ${faltam === 1 ? "Falta 1 conquista" : `Faltam ${faltam} conquistas`} para a platina` : "💠 Você tem a platina!"}</b><div class="trilho"><div class="cheio" style="width:${Math.round(100 * pl.feito / pl.meta)}%"></div></div>`;
+  }
+
   // Apaga todo o progresso dos jogos e as medalhas (código secreto)
   function apagarTudo(){
-    ["velha", "troll", "troll2", "fnaf", "xadrez", "site"].forEach(j => localStorage.removeItem("placar-" + j));
+    JOGOS.forEach(j => localStorage.removeItem("placar-" + j));
     localStorage.removeItem("cor-site");   // o site volta ao azul
     guardar("conquistas-vistas", []);
     guardar("placar-site", { recomecou: 1 });
@@ -148,9 +183,10 @@ const Conquistas = (() => {
     // quem já estava no vermelho antes de a medalha existir também ganha
     if (localStorage.getItem("cor-site") === "vermelho" && !s.vermelho) s.vermelho = 1;
     guardar("placar-site", s);
+    barra();
     setTimeout(verificar, 600);
   })();
 
-  return { lista, verificar, apagarTudo, PREMIO };
+  return { lista, verificar, apagarTudo, exportar, importar, PREMIO };
 })();
 window.Conquistas = Conquistas;

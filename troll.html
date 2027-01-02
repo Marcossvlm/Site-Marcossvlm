@@ -40,7 +40,8 @@
   <button data-k="ArrowRight">DIREITA ▶</button>
 </div>
 <p class="placar" id="placar"></p>
-<div class="coord"><button class="btn" id="reiniciar">🔄 Recomeçar do zero</button></div>
+<p class="placar" id="desafioInfo"></p>
+<div class="coord"><button class="btn" id="desafio" type="button">🗓️ Desafio do dia</button> <button class="btn" id="reiniciar">🔄 Recomeçar do zero</button></div>
 <div class="codigo-celular"><input type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Campo em branco"></div>
 
 </main>
@@ -140,10 +141,37 @@ function mostrarRecorde(){
 
 let fase = 0, e, msg = "", msgAte = 0, pausa = false, espera = null, mortesNoMundo = 0, mundoInteiro = false;
 
+/* ---------- desafio do dia: uma fase por dia (entre as 49 primeiras), sem mexer no progresso ---------- */
+let diario = 0;   // 0 = jogo normal; senão, o número do dia que está sendo jogado
+const hoje = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+const dias = Placar.ler("desafio", { ultimo: 0, seq: 0, melhor: 0, total: 0 });
+const sequencia = () => (dias.ultimo >= hoje() - 1 ? dias.seq : 0);
+function mostrarDesafio(){
+  const n = sequencia();
+  $("desafioInfo").textContent = `Desafio do dia: ${dias.ultimo === hoje() ? "feito hoje ✅" : "ainda não feito"} • ${n} ${n === 1 ? "dia seguido" : "dias seguidos"} • Recorde: ${dias.melhor}`;
+  $("desafio").textContent = diario ? "⬅ Voltar para minha fase" : "🗓️ Desafio do dia";
+}
+function parar(){ clearTimeout(espera); espera = null; pausa = false; soltarTudo(); esconderVitoria(); }
+function voltarDoDesafio(){ parar(); iniciar(Math.min(Math.max(0, rec.atual), FASES.length - 1)); }
+function iniciarDesafio(){
+  parar(); diario = hoje(); fase = (diario * 31) % 49; reiniciarFase(); mostrarDesafio();
+  dizer("Desafio do dia! 🗓️", 2600);
+}
+function venceuDesafio(){
+  if (diario > dias.ultimo){
+    dias.seq = dias.ultimo === diario - 1 ? dias.seq + 1 : 1;
+    dias.ultimo = diario; dias.total++; dias.melhor = Math.max(dias.melhor, dias.seq);
+    Placar.salvar("desafio", dias);
+  }
+  mostrarDesafio();
+  mostrarVitoria(`Desafio do dia completo! Dias seguidos: ${sequencia()}. Volte amanhã.`, "", "Voltar para minha fase", voltarDoDesafio);
+}
+
 function dizer(t, ms = 2200){ msg = t; msgAte = performance.now() + ms; }
 function reiniciarFase(){ e = TrollJogo.novo(fase); }
 function iniciar(n){
   fase = n; rec.atual = n; salvar();
+  diario = 0; mostrarDesafio();
   if (n % 5 === 0){ mortesNoMundo = 0; mundoInteiro = true; }   // começou um mundo do começo
   reiniciarFase();
   dizer(`${FASES[n].mundo} • ${FASES[n].codigo}: ${FASES[n].titulo}`, 2600);
@@ -151,7 +179,7 @@ function iniciar(n){
 // mostra por um instante o que matou, depois recomeça a fase
 function depois(ms, fn){ pausa = true; espera = setTimeout(() => { espera = null; pausa = false; fn(); }, ms); }
 function morrer(causa){
-  rec.mortes++; rec.totalMortes++; mortesNoMundo++; salvar(); mostrarRecorde();
+  if (!diario){ rec.mortes++; rec.totalMortes++; mortesNoMundo++; salvar(); mostrarRecorde(); }
   dizer(sorteia(MSG[causa]), 1400);
   depois(550, reiniciarFase);
 }
@@ -164,6 +192,7 @@ function mostrarVitoria(texto, codigo, botao, fn){
 }
 function esconderVitoria(){ $("vitoria").hidden = true; }
 function venceu(){
+  if (diario) return venceuDesafio();
   rec.fases = Math.max(rec.fases, fase + 1);
   if (fase % 5 === 4 && mundoInteiro && mortesNoMundo === 0) rec.mundosLimpos++;
   if (fase === FASES.length - 1){
@@ -209,7 +238,7 @@ function desenhar(){
 
   g.fillStyle = "rgba(0,0,0,.45)"; g.fillRect(0, 0, W, 26);
   g.fillStyle = "#fff"; g.font = "bold 14px 'Comic Neue', Arial";
-  g.fillText(`Fase ${FASES[fase].codigo} (${fase + 1}/${FASES.length}) • ${FASES[fase].titulo} • Mortes: ${rec.mortes}`, 10, 18);
+  g.fillText(diario ? `Desafio do dia • ${FASES[fase].titulo}` : `Fase ${FASES[fase].codigo} (${fase + 1}/${FASES.length}) • ${FASES[fase].titulo} • Mortes: ${rec.mortes}`, 10, 18);
   if (e.inv){ g.textAlign = "right"; g.fillStyle = "#ff8a8a"; g.fillText("↔ ?!", W - 10, 18); g.textAlign = "left"; }
   if (msg && agora < msgAte){
     g.font = "bold 22px 'Comic Neue', Arial"; g.textAlign = "center"; g.fillStyle = "#ffd24a";
@@ -227,6 +256,7 @@ function frame(agora){
   desenhar(); requestAnimationFrame(frame);
 }
 
+$("desafio").onclick = () => { $("desafio").blur(); if (diario) voltarDoDesafio(); else iniciarDesafio(); };
 $("reiniciar").onclick = () => {
   if (!confirm("Voltar para a fase 1-1 e zerar as mortes desta corrida?")) return;
   clearTimeout(espera); espera = null; pausa = false;
