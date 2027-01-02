@@ -50,14 +50,14 @@ const Conquistas = (() => {
       ["tm1000", T, "👻", "Já é de casa", "Morra 1000 vezes", t.totalMortes, 1000],
       ["tz", T, "🎯", "Profissional", "Zere as 100 fases do Troll com menos de 500 mortes", t.mortesZerado !== null && t.mortesZerado < 500 ? 1 : 0, 1],
 
-      ["f1", N, "🕐", "Primeira hora", "Sobreviva até 1 AM no FNAF", horas, 1],
+      ["f1", N, "🕐", "Primeira hora", "Sobreviva até 1 AM no FNABH", horas, 1],
       ["f2", N, "🕑", "Ainda vivo", "Sobreviva até 2 AM", horas, 2],
       ["f3", N, "🔦", "Metade da noite", "Sobreviva até 3 AM", horas, 3],
       ["f5", N, "😰", "Quase lá", "Sobreviva até 5 AM", horas, 5],
       ["fn1", N, "🌅", "6 AM!", "Vença uma noite", f.noites, 1],
       ["fn3", N, "🐻", "Dono do escritório", "Vença 3 noites", f.noites, 3],
       ["fn10", N, "🛡️", "Vigia profissional", "Vença 10 noites", f.noites, 10],
-      ["fm", N, "😱", "Que susto!", "Leve um susto no FNAF", f.mortes, 1],
+      ["fm", N, "😱", "Que susto!", "Leve um susto no FNABH", f.mortes, 1],
       ["fm10", N, "🫀", "Coração forte", "Leve 10 sustos", f.mortes, 10],
 
       ["s1", I, "💬", "Bom de papo", "Toque 10 vezes no bonequinho do tempo sem postar", s.bonequinho, 10],

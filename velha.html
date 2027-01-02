@@ -111,8 +111,11 @@ function comecarBot(){
 }
 
 // escolhe a casa do Marcossvlm: ganha se puder, bloqueia se precisar, senão joga no centro ou num canto
+const CHANCE_VACILO = 0.3;   // 0 = nunca erra; 1 = joga tudo no chute
 function escolherBot(c){
   const livres = [...Array(9).keys()].filter(k => !c[k]);
+  // de vez em quando ele vacila: joga num quadrado qualquer, sem ver se dá para ganhar ou bloquear
+  if (Math.random() < CHANCE_VACILO) return livres[Math.floor(Math.random() * livres.length)];
   const acha = quem => livres.find(i => { const t = [...c]; t[i] = quem; return vencedor(t) === quem; });
   const ganhar = acha(simboloBot); if (ganhar !== undefined) return ganhar;
   const bloquear = acha(minha); if (bloquear !== undefined) return bloquear;

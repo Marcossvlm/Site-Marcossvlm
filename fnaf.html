@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FNAF • Marcossvlm</title>
+<title>FNABH • Marcossvlm</title>
 <link rel="icon" href="midia/favicon.ico?v=2" sizes="32x32">
 <link rel="icon" type="image/png" href="midia/favicon.png?v=2" sizes="192x192">
 <link rel="apple-touch-icon" href="midia/apple-touch-icon.png?v=2">
@@ -19,6 +19,11 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:Ari
 /* HUD */
 #relogio{position:fixed;top:18px;right:26px;font-size:2.4rem;font-weight:bold;z-index:500;text-shadow:2px 2px 5px #000}
 #bateria{position:fixed;top:72px;right:26px;font-size:1.3rem;font-weight:bold;color:#0f0;z-index:500;text-shadow:0 0 5px #0f0}
+#noiteTxt{position:fixed;top:106px;right:26px;font-size:1.1rem;color:#ffd24a;z-index:500;text-shadow:0 0 6px #000}
+#noites{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#noites button{padding:8px 14px;font-size:.95rem;border:2px solid #fff;background:#111;color:#fff}
+#noites button.atual{background:#ffd24a;color:#000;border-color:#ffd24a}
+#noites button:disabled{opacity:.4;cursor:not-allowed}
 #aviso{position:fixed;top:18px;left:50%;transform:translateX(-50%);font-size:1.4rem;color:#ffd24a;z-index:500;text-shadow:0 0 6px #000;text-align:center;min-width:260px}
 
 /* ESCRITÓRIO */
@@ -97,14 +102,18 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:Ari
 @media (pointer:coarse){.btn-lanterna{display:block}}
 .btn-tela-cheia{display:none;position:fixed;right:10px;bottom:70px;z-index:200;padding:12px 14px;background:#fff;color:#000;border:3px solid #000;font-weight:bold;font-size:.95rem;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 @media (pointer:coarse){.btn-tela-cheia{display:block}}
+/* nas telas de início e fim o relógio não fica por cima do título */
+body:has(#tela:not(.oculta)) #relogio,body:has(#tela:not(.oculta)) #bateria,body:has(#tela:not(.oculta)) #noiteTxt{display:none}
+@media (max-width:600px){#noites button{font-size:.8rem;padding:7px 10px}#telaIntro{max-height:32vh}}
 </style>
-<meta name="description" content="FNAF do Site do Marcossvlm: sobreviva à noite na casa da Bisa.">
+<meta name="description" content="FNABH do Site do Marcossvlm: sobreviva a 5 noites na casa da Bisa.">
 <link rel="canonical" href="https://marcossvlm.github.io/Site-Marcossvlm/fnaf.html">
 </head>
 <body>
 
 <div id="relogio">12 AM</div>
 <div id="bateria">🔋 100%</div>
+<div id="noiteTxt">Noite 1</div>
 <div id="aviso"></div>
 
 <!-- ESCRITÓRIO -->
@@ -216,6 +225,7 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:Ari
   <div class="reserva-susto" id="sustoTxt"></div>
   <p id="placarSusto" style="color:#ffd24a;text-align:center"></p>
   <button class="btn-fechar" style="position:static;transform:none" onclick="recomecar()">RECOMEÇAR</button>
+  <button class="btn-fechar" style="position:static;transform:none" onclick="escolherNoite()">ESCOLHER NOITE</button>
 </div>
 
 <!-- INÍCIO E FIM -->
@@ -239,19 +249,21 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:Ari
       <li><b>Amarelo:</b> vem pela porta. Quando estiver na porta (vista da direita), dê 4 toques rápidos em Control.</li>
       <li><b>Laranja:</b> vem pela porta. Mesma coisa do amarelo: 4 toques rápidos na vista da direita.</li>
       <li><b>Azul:</b> vem pela porta. Na vista da direita, segure a luz acesa por 2,5 segundos. Se soltar antes, recomeça.</li>
-      <li>Se um bicho ficar 7 segundos na janela ou na porta sem ser mandado embora, você leva o susto e perde.</li>
+      <li>Se um bicho demorar demais na janela ou na porta sem ser mandado embora, você leva o susto e perde.</li>
+      <li><b>São 5 noites</b>, cada uma mais difícil: os bichos andam mais rápido, esperam menos e a bateria gasta mais. O azul só aparece a partir da noite 3.</li>
       <li>Os bichos andam pelas salas. As câmeras mostram onde eles estão.</li>
     </ul>
   </div>
+  <div id="noites" aria-label="Escolha a noite"></div>
   <p id="placarTela" style="color:#ffd24a"></p>
-  <button id="telaBotao" onclick="comecar()">COMEÇAR A NOITE</button>
+  <button id="telaBotao" onclick="comecar()">COMEÇAR A NOITE 1</button>
 </div>
 
 <script src="js/placar.js"></script>
 <script>
-setTimeout(() => mostrarRecorde(), 0);
+setTimeout(() => { mostrarRecorde(); prepararInicio(); }, 0);
 /* =====================================================================
-   FNAF DO MARCOSSVLM. Toda a configuração (sprites, tempos, mapa) fica aqui.
+   FNABH DO MARCOSSVLM. Toda a configuração (sprites, tempos, mapa) fica aqui.
    Para trocar um bicho, substitua o arquivo em "sprites FNAF/" com o mesmo nome.
    ===================================================================== */
 const F = {
@@ -268,11 +280,10 @@ const F = {
   salas: { LADO: "salas/lado.jpeg", QUINTAL: "salas/quintal.jpeg", FUNDOS: "salas/fundos.jpeg", PALCO: "salas/palco.jpeg" },
   nomesSalas: { LADO: "LADO DE FORA", QUINTAL: "QUINTAL", FUNDOS: "FUNDOS", PALCO: "PALCO" },
   // Consumo de bateria por segundo
-  gasto: { base: 0.05, luzEscritorio: 0.2, recarga: 0.9, luzDeLado: 0.6, monitor: 0.2, caixa: 1.5 },
+  gasto: { base: 0.05, luzEscritorio: 0.2, recarga: 0.9, luzDeLado: 0.6, monitor: 0.2 },
   caixaCorda: 9,           // quanto cada clique na caixa dá
   caixaSemCorda: 4,        // segundos com a caixa vazia antes da bolinha te pegar
   toquesFlick: 4,          // quantos toques rápidos em Control mandam o bicho embora
-  seguraSegundos: 2.5      // segundos segurando a luz para mandar o bicho da porta-hold embora
 };
 
 /* Grafo: onde cada bicho pode andar. As salas de câmera são LADO, QUINTAL, FUNDOS e PALCO.
@@ -292,7 +303,47 @@ const DEFINICAO_BICHOS = [
   { nome: "laranja",  inicio: "PALCO",   por: ["PALCO", "PORTA"], ataque: "PORTA", tipo: "flick" },
   { nome: "azul",     inicio: "FUNDOS",  por: ["FUNDOS", "PALCO", "PORTA"], ataque: "PORTA", tipo: "hold" }
 ];
-const TEMPO_ATAQUE = { JANELA: 7, PORTA: 7 }; // segundos: se o bicho ficar na janela ou na porta por 7 s sem ser mandado embora, você leva susto
+
+/* ===================== AS 5 NOITES (dificuldade) =====================
+   anda: tempo entre passos dos bichos (menor = mais rápido) • ataque: segundos até o susto • bateria: gasto
+   falha: segundos até um sistema quebrar • caixa: quanto a caixa desce por segundo • segura: luz no bicho azul */
+const NOITES = [
+  { nome: "Fácil",     bichos: ["vermelho", "amarelo"],                    anda: 1.3,  ataque: 9, bateria: 0.75, falha: 75, caixa: 1.1, segura: 2 },
+  { nome: "Normal",    bichos: ["vermelho", "amarelo", "laranja"],         anda: 1.15, ataque: 8, bateria: 0.9,  falha: 55, caixa: 1.4, segura: 2 },
+  { nome: "Difícil",   bichos: ["vermelho", "amarelo", "laranja", "azul"], anda: 1,    ataque: 7, bateria: 1,    falha: 40, caixa: 1.6, segura: 2.5 },
+  { nome: "Cruel",     bichos: ["vermelho", "amarelo", "laranja", "azul"], anda: 0.85, ataque: 6, bateria: 1.15, falha: 32, caixa: 2,   segura: 2.5 },
+  { nome: "Pesadelo",  bichos: ["vermelho", "amarelo", "laranja", "azul"], anda: 0.72, ataque: 5, bateria: 1.3,  falha: 25, caixa: 2.3, segura: 3 }
+];
+let noite = 1;
+const N = () => NOITES[noite - 1];
+const liberada = () => Math.min(NOITES.length, Math.max(1, lerRecorde().liberada || 1));
+
+function desenharNoites(){
+  const caixa = document.getElementById("noites");
+  caixa.innerHTML = "";
+  NOITES.forEach((n, i) => {
+    const b = document.createElement("button"), aberta = i < liberada();
+    b.type = "button"; b.disabled = !aberta;
+    b.className = i + 1 === noite ? "atual" : "";
+    b.textContent = `${aberta ? "" : "🔒 "}Noite ${i + 1} • ${n.nome}`;
+    b.onclick = () => {
+      noite = i + 1; desenharNoites();
+      const t = document.getElementById("telaBotao");
+      t.textContent = "COMEÇAR A NOITE " + noite; t.onclick = comecar;
+    };
+    caixa.appendChild(b);
+  });
+  document.getElementById("noiteTxt").textContent = "Noite " + noite;
+}
+// abre na noite mais avançada que a pessoa já liberou
+function prepararInicio(){
+  noite = liberada(); desenharNoites();
+  document.getElementById("telaBotao").textContent = "COMEÇAR A NOITE " + noite;
+}
+function escolherNoite(){
+  document.getElementById("susto").classList.remove("on");
+  mostrarTela("Escolha a noite", "Cada noite é mais difícil que a anterior.", "COMEÇAR A NOITE " + noite, comecar);
+}
 
 /* ===================== ESTADO ===================== */
 let E;               // estado da partida
@@ -327,7 +378,7 @@ function liberarAudio(){
 ["pointerdown", "keydown", "touchend"].forEach(ev => document.addEventListener(ev, liberarAudio, { capture: true, passive: true }));
 
 // Recorde neste navegador: noites vencidas e até que hora já sobreviveu
-const lerRecorde = () => Placar.ler("fnaf", { noites: 0, melhor: 0, mortes: 0 });
+const lerRecorde = () => Placar.ler("fnaf", { noites: 0, melhor: 0, mortes: 0, liberada: 1 });
 const horaDe = t => { const h = Math.min(6, Math.floor(t / (F.duracao / 6))); return (h === 0 ? 12 : h) + " AM"; };
 function mostrarRecorde(){
   const r = lerRecorde();
@@ -337,7 +388,7 @@ function mostrarRecorde(){
 }
 function salvarRecorde(venceuNoite){
   const r = lerRecorde();
-  if (venceuNoite) r.noites++; else r.mortes = (r.mortes || 0) + 1;
+  if (venceuNoite){ r.noites++; r.liberada = Math.max(r.liberada, Math.min(NOITES.length, noite + 1)); } else r.mortes = (r.mortes || 0) + 1;
   r.melhor = Math.max(r.melhor, Math.min(E.t, F.duracao));
   Placar.salvar("fnaf", r); mostrarRecorde();
 }
@@ -349,10 +400,10 @@ function novoEstado(){
     bateria: 100,
     caixa: 100, caixaVazia: 0,
     sistemas: { ventilacao: { quebrado: false, cliques: 0 }, cameras: { quebrado: false, cliques: 0 } },
-    proximaFalha: 40 + Math.random() * 30,
+    proximaFalha: N().falha + Math.random() * 30,
     camera: "LADO",
     ataques: { JANELA: null, PORTA: null },  // ataque ativo em cada ponto
-    bichos: DEFINICAO_BICHOS.map(d => ({ ...d, no: d.inicio, timer: 6 + Math.random() * 4, emAtaque: false, ataqueNo: null }))
+    bichos: DEFINICAO_BICHOS.filter(d => N().bichos.includes(d.nome)).map(d => ({ ...d, no: d.inicio, timer: (6 + Math.random() * 4) * N().anda, emAtaque: false, ataqueNo: null }))
   };
 }
 
@@ -369,7 +420,7 @@ function luzAcesa(){
 /* ===================== MOVIMENTO DOS BICHOS ===================== */
 // Quanto tempo o bicho demora para andar: fica mais rápido conforme a noite passa
 function intervalo(){
-  return (9 + Math.random() * 7) * (1 - 0.25 * (E.t / F.duracao));
+  return N().anda * (9 + Math.random() * 7) * (1 - 0.25 * (E.t / F.duracao));
 }
 
 function atualizarBichos(dt){
@@ -395,7 +446,7 @@ function atualizarBichos(dt){
 
 function comecarAtaque(b, ponto){
   b.emAtaque = true; b.ataqueNo = ponto;
-  const tempo = TEMPO_ATAQUE[ponto];
+  const tempo = N().ataque;
   E.ataques[ponto] = { bicho: b, tempo, toques: 0, segurado: 0 };
 }
 
@@ -429,9 +480,9 @@ function atualizar(dt){
       E.sistemas[quebrar].quebrado = true; E.sistemas[quebrar].cliques = 0;
       aviso(quebrar === "ventilacao" ? "A ventilação parou! A bateria gasta mais rápido." : "As câmeras caíram! Conserte no painel da esquerda.");
     }
-    E.proximaFalha = 40 + Math.random() * 30;
+    E.proximaFalha = N().falha + Math.random() * 30;
   }
-  const gastoExtra = E.sistemas.ventilacao.quebrado ? 2 : 1;   // ventilação quebrada = o dobro de gasto
+  const gastoExtra = (E.sistemas.ventilacao.quebrado ? 2 : 1) * N().bateria;   // ventilação quebrada = o dobro de gasto
 
   // BATERIA
   if (E.view === "office"){
@@ -447,7 +498,7 @@ function atualizar(dt){
   E.bateria = Math.max(0, Math.min(100, E.bateria));
 
   // CAIXA DE MÚSICA: sempre descendo, mas só se corda com a caixa aberta (câmeras)
-  E.caixa = Math.max(0, E.caixa - F.gasto.caixa * dt);
+  E.caixa = Math.max(0, E.caixa - N().caixa * dt);
   if (E.caixa <= 0){
     E.caixaVazia += dt;
     if (E.caixaVazia >= F.caixaSemCorda) { morrer("bolinha"); return; }
@@ -458,7 +509,7 @@ function atualizar(dt){
   if (aPorta && aPorta.bicho.tipo === "hold"){
     if (E.view === "direita" && luzAcesa()) aPorta.segurado += dt;
     else aPorta.segurado = 0;
-    if (aPorta.segurado >= F.seguraSegundos){ terminarAtaque("PORTA", true); }
+    if (aPorta.segurado >= N().segura){ terminarAtaque("PORTA", true); }
   }
   // Contagem de cada ataque. Ao morrer, para na hora (senão outro ataque mataria de novo).
   for (const p of ["JANELA", "PORTA"]){
@@ -477,7 +528,10 @@ function vencer(){
   E.view = "fim";
   salvarRecorde(true);
   soltarTudo(); pararSons();
-  mostrarTela("6 AM 🎉", "Você sobreviveu à noite! Quer jogar de novo?", "JOGAR DE NOVO", () => recomecar());
+  if (noite < NOITES.length){
+    noite++;
+    mostrarTela("6 AM 🎉", `Você sobreviveu! A noite ${noite} foi liberada.`, "COMEÇAR A NOITE " + noite, comecar);
+  } else mostrarTela("6 AM 🏆", "Você venceu as 5 noites na casa da Bisa!", "JOGAR A NOITE 5 DE NOVO", comecar);
 }
 
 function morrer(quem){
@@ -505,6 +559,8 @@ function iniciarPartida(){
   segTecla = false; segBotao = false; segurando = false; bloqueio = false;
   btnLanterna.classList.remove("on");
   E = novoEstado();
+  document.getElementById("mapaBichos").innerHTML = "";   // cada noite tem os seus bichos
+  document.getElementById("noiteTxt").textContent = "Noite " + noite;
   mostrarCena("office");
 }
 
@@ -526,6 +582,7 @@ function mostrarTela(titulo, texto, botao, acao){
   document.getElementById("telaTexto").textContent = texto;
   const b = document.getElementById("telaBotao");
   b.textContent = botao; b.onclick = acao;
+  desenharNoites();
   document.getElementById("tela").classList.remove("oculta");
 }
 
@@ -626,7 +683,7 @@ function desenharPonto(ponto, idImg, idRes, idAviso, idProg, view){
   if (!a){ img.classList.remove("visivel"); res.classList.remove("visivel"); prog.style.display = "none"; return; }
   prog.style.display = "block";
   if (a.bicho.tipo === "flick") prog.textContent = `Toque rápido em Control: ${a.toques}/${F.toquesFlick}`;
-  else prog.textContent = `Segure Control com a luz acesa: ${a.segurado.toFixed(1)}/${F.seguraSegundos} s`;
+  else prog.textContent = `Segure Control com a luz acesa: ${a.segurado.toFixed(1)}/${N().segura} s`;
   if (E.view === view && luzAcesa()) mostrarBicho(img, res, a.bicho);
   else { img.classList.remove("visivel"); res.classList.remove("visivel"); }
 }
